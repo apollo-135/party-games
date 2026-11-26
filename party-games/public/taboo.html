@@ -115,32 +115,56 @@ const myPeer=()=>{const p=R&&R.peers().find(q=>q.sameTab);return p&&p.peer};
 function readGame(){const h=host();const g=h&&h.presence.g;if(g&&typeof g==='object'&&g.w){if(!G||g.v>=G.v||g.id!==G.id)G=g}}
 function amHost(){const h=host();return h&&h.sameTab}
 function setGame(g){g.v=(G&&G.v||0)+1;G=g;push({g})}
-function start(){const ps=players();if(ps.length<2)return;const pool=WORDS.slice().sort(()=>Math.random()-.5),w={},nm={};
- ps.forEach((p,i)=>{w[p.peer]=pool[i];nm[p.peer]=String(p.presence.n).slice(0,16)});setGame({id:rcode(),st:'play',w,nm,o:{},s:Date.now(),v:0})}
+let TC={voice:true,np:false,tl:0};try{Object.assign(TC,JSON.parse(localStorage.getItem('tb_cfg')||'{}'))}catch(e){}TC.np=false;
+const saveTC=()=>{try{localStorage.setItem('tb_cfg',JSON.stringify(TC))}catch(e){}};
+let thV=null;const pickV=()=>{try{const vs=speechSynthesis.getVoices().filter(v=>/^th/i.test(v.lang));thV=vs.find(v=>/premium|enhanced|neural|natural|google/i.test(v.name))||vs[0]||null}catch(e){}};try{pickV();speechSynthesis.addEventListener('voiceschanged',pickV)}catch(e){}
+const sayQ=[];let saying=false;
+function say(t){if(!TC.voice||!t)return;sayQ.push(...String(t).split(/\s*…\s*/).filter(Boolean));if(!saying)nextSay()}
+function nextSay(){const t=sayQ.shift();if(!t){saying=false;return}saying=true;try{const u=new SpeechSynthesisUtterance(t);u.lang='th-TH';if(thV)u.voice=thV;u.rate=.92;u.pitch=.9;let d=0;const fin=()=>{if(d)return;d=1;setTimeout(nextSay,450)};u.onend=u.onerror=fin;speechSynthesis.speak(u);setTimeout(fin,t.length*260+2500)}catch(e){saying=false}}
+let AC=null;const ac=()=>{try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}return AC};
+function boomSfx(){if(!TC.voice||!ac())return;const a=AC,t=a.currentTime,b=a.createBuffer(1,a.sampleRate*.6,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);
+ const s2=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s2.buffer=b;f.type='lowpass';f.frequency.value=900;g.gain.value=.5;s2.connect(f).connect(g).connect(a.destination);s2.start(t);
+ const o=a.createOscillator(),og=a.createGain();o.type='square';o.frequency.setValueAtTime(880,t);o.frequency.exponentialRampToValueAtTime(110,t+.5);og.gain.setValueAtTime(.08,t);og.gain.exponentialRampToValueAtTime(.001,t+.5);o.connect(og).connect(a.destination);o.start(t);o.stop(t+.55)}
+function fanfare(){if(!TC.voice||!ac())return;const a=AC,t=a.currentTime;[523,659,784,1047].forEach((f,i)=>{const o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t+i*.13);g.gain.linearRampToValueAtTime(.08,t+i*.13+.02);g.gain.exponentialRampToValueAtTime(.001,t+i*.13+.5);o.connect(g).connect(a.destination);o.start(t+i*.13);o.stop(t+i*.13+.55)})}
+function thump(){if(!TC.voice||!ac())return;const a=AC;[0,.22].forEach((d,k)=>{const t=a.currentTime+d,o=a.createOscillator(),g=a.createGain();o.frequency.setValueAtTime(70,t);o.frequency.exponentialRampToValueAtTime(40,t+.15);g.gain.setValueAtTime(k?.18:.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g).connect(a.destination);o.start(t);o.stop(t+.22)})}
+const heard=new Set();let lastThump=0;
+function narrate(){if(!amHost()||!G)return;const k='s'+G.id;if(!heard.has(k)){heard.add(k);Object.keys(G.o).forEach(p=>heard.add('o'+G.id+p));if(G.st==='play')say(`เกมเริ่มแล้ว! … ทุกคนมีคำต้องห้ามของตัวเอง … ระวังปากให้ดี${G.end?` … มีเวลา ${Math.round((G.end-G.s)/60000)} นาที`:''}`)}
+ for(const [p,o] of Object.entries(G.o)){const kk='o'+G.id+p;if(heard.has(kk))continue;heard.add(kk);boomSfx();say(`ตู้ม! … ${G.nm[p]} ตกรอบ … ${o.why} … คำต้องห้ามของเขาคือ … ${G.w[p]}`)}
+ if(G.st==='end'&&!heard.has('e'+G.id)){heard.add('e'+G.id);fanfare();say(G.wins&&G.wins.length>1?`หมดเวลา! … ผู้รอดชีวิตคือ ${G.wins.map(p=>G.nm[p]).join(' … ')} … ชนะร่วมกัน!`:G.win?`เหลือผู้รอดเพียงคนเดียว … ${G.nm[G.win]} คือผู้ชนะ!`:'จบเกม')}
+ if(G.st==='play'&&G.end){const l=G.end-Date.now();if(l>0&&l<10500&&Date.now()-lastThump>950){lastThump=Date.now();thump()}}}
+function start(){ac();try{speechSynthesis.speak(new SpeechSynthesisUtterance(' '))}catch(e){};try{navigator.wakeLock?.request('screen').catch(()=>{})}catch(e){}const ps=players().filter(p=>!p.presence.np);if(ps.length<2)return;const pool=WORDS.slice().sort(()=>Math.random()-.5),w={},nm={};
+ ps.forEach((p,i)=>{w[p.peer]=pool[i];nm[p.peer]=String(p.presence.n).slice(0,16)});const s0=Date.now();setGame({id:rcode(),st:'play',w,nm,o:{},s:s0,end:TC.tl?s0+TC.tl*60000:0,v:0})}
 function reroll(pe){if(!G||!G.w[pe])return;const used=new Set(Object.values(G.w));const f=WORDS.filter(x=>!used.has(x));const g={...G,w:{...G.w,[pe]:f[Math.random()*f.length|0]}};setGame(g)}
 function knock(g,pe,why){if(!g.w[pe]||g.o[pe])return g;g={...g,o:{...g.o,[pe]:{why,ts:Date.now()}}};const alive=Object.keys(g.w).filter(k=>!g.o[k]);if(alive.length<=1){g.st='end';g.win=alive[0]||null;g.e=Date.now()}return g}
 function hostWork(){if(!amHost()||!G||G.st!=='play')return;let g=G;const ps=players();
+ if(g.end&&Date.now()>=g.end){const alive=Object.keys(g.w).filter(k=>!g.o[k]);setGame({...g,st:'end',wins:alive,win:alive.length===1?alive[0]:null,e:Date.now()});return}
  for(const p of ps){const pr=p.presence,pe=p.peer;
   const c=pr.c;if(c&&typeof c==='object'&&c.id&&!done.has(c.id)){done.add(c.id);if(c.g===g.id&&c.t!==pe&&g.w[c.t])g=knock(g,c.t,'ถูก '+String(pr.n).slice(0,16)+' จับได้')}
   if(g.w[pe]&&!g.o[pe]&&Array.isArray(pr.chat)){const w=norm(g.w[pe]);if(pr.chat.some(m=>m&&m.ts>g.s&&norm(m.x).includes(w)))g=knock(g,pe,'พิมพ์คำต้องห้ามเอง')}}
  if(g!==G)setGame(g)}
 // keep game alive if host left: new host re-publishes last known state
 function adopt(){if(amHost()&&G){const h=host();if(!h.presence.g||h.presence.g.v<G.v)push({g:G})}}
-function tick(){if(!R)return;readGame();adopt();hostWork();render()}
+function tick(){if(!R)return;readGame();adopt();hostWork();narrate();render()}
 // ---------- render ----------
 function render(){const ps=players(),mp=myPeer(),h=host(),hst=amHost();
  const inGame=G&&G.st!=='lobby'?Object.keys(G.w):[];const live=new Set(ps.map(p=>p.peer));
  const st=$('status'),tm=$('timer');
  if(!G)st.textContent=`รอเริ่มเกม · ในห้อง ${ps.length} คน`;
  else if(G.st==='play')st.textContent=`กำลังเล่น · เหลือรอด ${inGame.filter(k=>!G.o[k]).length} จาก ${inGame.length} คน`;
- else st.textContent=G.win?`🏆 ${G.nm[G.win]} ชนะ!`:'จบเกม';
- if(G&&G.s){const s=Math.floor(((G.st==='end'?G.e:Date.now())-G.s)/1000);tm.textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`}else tm.textContent='';
+ else st.textContent=G.wins&&G.wins.length>1?`🏆 ${G.wins.map(p=>G.nm[p]).join(', ')} รอดจนหมดเวลา ชนะร่วมกัน!`:G.win?`🏆 ${G.nm[G.win]} ชนะ!`:'จบเกม';
+ if(G&&G.s&&G.end&&G.st==='play'){const s=Math.max(0,Math.ceil((G.end-Date.now())/1000));tm.textContent=`⏳ ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`}else if(G&&G.s){const s=Math.floor(((G.st==='end'?G.e:Date.now())-G.s)/1000);tm.textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`}else tm.textContent='';
  const hb=$('hostbar');
- hb.innerHTML=hst?`<button id="startb">${G?'เริ่มรอบใหม่':'เริ่มเกม'}</button><span style="color:var(--mut);font-size:14px">${ps.length<2?'รอเพื่อนเข้าห้องอย่างน้อย 2 คน':'คุณเป็นเจ้าของห้อง'}</span>`
+ const np=ps.filter(p=>!p.presence.np).length,showSet=hst&&(!G||G.st==='end');
+ const hbh=hst?`<button id="startb" ${np<2?'disabled':''}>${G?'เริ่มรอบใหม่':'เริ่มเกม'}</button><span style="color:var(--mut);font-size:14px">${np<2?'รอเพื่อนเข้าห้องอย่างน้อย 2 คน':'คุณเป็นเจ้าของห้อง'}</span>`+(showSet?`<div style="flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;align-items:center">
+   <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="tvoice" ${TC.voice?'checked':''} style="width:20px;height:20px">🎙️ ผู้ดำเนินเกมพูด + เสียงเอฟเฟกต์</label>
+   <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="tnp" ${TC.np?'checked':''} style="width:20px;height:20px">เครื่องนี้เป็นผู้ดำเนินเกมอย่างเดียว</label>
+   <label style="display:flex;gap:6px;align-items:center">จับเวลารอบ <select id="ttl" style="width:auto;padding:6px 10px">${[0,5,10,15,20].map(m=>`<option value="${m}" ${TC.tl===m?'selected':''}>${m?m+' นาที':'ไม่จับเวลา'}</option>`).join('')}</select></label>
+   <button class="ghost" id="ttest" style="min-height:36px;padding:4px 12px">🔊 ทดสอบเสียง</button></div>`:'')
   :`<span style="color:var(--mut);font-size:14px">เจ้าของห้อง: ${esc(h?h.presence.n:'-')} · รอเจ้าของห้องเริ่มเกม</span>`;
- if(hst){const b=$('startb');b.disabled=ps.length<2;b.onclick=start}
+ if(hb.dataset.h!==hbh){hb.dataset.h=hbh;hb.innerHTML=hbh;
+  if(hst){$('startb').onclick=start;if(showSet){$('tvoice').onchange=e=>{TC.voice=e.target.checked;saveTC()};$('tnp').onchange=e=>{TC.np=e.target.checked;saveTC();me.np=TC.np;push()};$('ttl').onchange=e=>{TC.tl=+e.target.value;saveTC()};$('ttest').onclick=()=>{ac();boomSfx();say('ตู้ม! … ทดสอบเสียงผู้ดำเนินเกม')}}}}
  // tags
- const list=G?[...inGame.map(pe=>({pe,name:G.nm[pe],word:G.w[pe],out:G.o[pe],here:live.has(pe)})),...ps.filter(p=>!G.w[p.peer]).map(p=>({pe:p.peer,name:p.presence.n,spect:1,here:1}))]
+ const list=G?[...inGame.map(pe=>({pe,name:G.nm[pe],word:G.w[pe],out:G.o[pe],here:live.has(pe)})),...ps.filter(p=>!G.w[p.peer]&&!p.presence.np).map(p=>({pe:p.peer,name:p.presence.n,spect:1,here:1}))]
   :ps.map(p=>({pe:p.peer,name:p.presence.n,here:1}));
  $('tags').innerHTML=list.length?list.map(x=>{const mine=x.pe===mp;const head=x.spect?'รอรอบถัดไป':!G?'พร้อมเล่น':x.out?'ตกรอบ':mine?'คำของคุณ (ห้ามพูด!)':'คำต้องห้ามของเขา';
   const word=!G||x.spect?'—':mine&&G.st==='play'&&!x.out?'???':esc(x.word);
