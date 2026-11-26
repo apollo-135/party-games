@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>หมาป่า Werewolf</title>
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: campfire storyteller, eerie at night, bright by day
+   IDEA: a village where the narrator's lantern moves from night to day
+   PICTURE: the live phase card — narration, timer ring, player tokens
+   COLOUR/TYPE: midnight navy + moon cream + blood red; day turns wheat & sky; Mitr
+   LAYOUT: phone-first single column; sticky timer; role card at bottom */
+:root{--bg:#0d1430;--bg2:#172150;--card:#1d2958;--ink:#f3ecd8;--mut:#a8b0d0;--red:#e0443a;--moon:#f6e7b0;--ok:#3fbf8a;--line:#2c3a78}
+body.day{--bg:#f4e6c4;--bg2:#ead7a8;--card:#fff8e6;--ink:#2a1e10;--mut:#7a6447;--line:#e0c890}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:radial-gradient(ellipse at 70% -10%,var(--bg2),var(--bg) 60%) fixed;color:var(--ink);font:16px/1.5 Mitr,system-ui,sans-serif;overflow-x:clip;transition:background .8s,color .8s;min-height:100vh}
+button,input,select{font:inherit}
+button{border:0;border-radius:14px;padding:10px 16px;min-height:46px;cursor:pointer;background:var(--red);color:#fff;font-weight:600}
+button.gh{background:transparent;color:var(--ink);border:2px solid var(--line)}
+button:disabled{opacity:.35;cursor:not-allowed}
+button:focus-visible,input:focus-visible{outline:3px solid var(--moon);outline-offset:2px}
+input{width:100%;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:16px}
+.wrap{max-width:640px;margin:auto;padding:14px 16px 150px}
+header{display:flex;align-items:center;gap:12px;padding:6px 0 12px}
+.moon{width:46px;height:46px;border-radius:50%;background:var(--moon);box-shadow:0 0 30px rgba(246,231,176,.5),inset -10px -6px 0 rgba(0,0,0,.12);flex:none}
+body.day .moon{background:#ffb627;box-shadow:0 0 30px rgba(255,182,39,.7)}
+h1{font-size:30px;line-height:1.05;margin:0}
+header small{display:block;color:var(--mut);font-size:13px}
+header .hb{margin-left:auto;display:flex;gap:6px}
+header .hb button{padding:6px 12px;min-height:40px;font-size:14px}
+.card{background:var(--card);border-radius:20px;padding:16px;margin-bottom:14px;border:1px solid var(--line)}
+label{display:block;font-size:14px;color:var(--mut);margin:12px 0 6px}
+.phase{text-align:center;padding:20px 16px}
+.phase .k{font-size:14px;color:var(--mut)}
+.say{font-size:clamp(20px,5.4vw,27px);line-height:1.3;font-weight:600;margin:6px 0 10px;text-wrap:balance}
+.ring{--p:1;width:120px;height:120px;margin:6px auto 0;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--red) calc(var(--p)*360deg),var(--line) 0)}
+.ring b{width:98px;height:98px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:32px;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:10px}
+.pl{background:var(--bg2);color:var(--ink);border:2px solid var(--line);text-align:left;padding:10px 12px;font-weight:400;min-height:56px;line-height:1.2}
+.pl small{display:block;color:var(--mut);font-size:12px}
+.pl.sel{border-color:var(--red);background:var(--red);color:#fff}.pl.sel small{color:#fde}
+.pl.dead{opacity:.45;text-decoration:line-through}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1 1 auto}
+.tip{font-size:14px;color:var(--mut)}
+.roles{display:grid;gap:8px}
+.rl{display:flex;align-items:center;gap:10px;background:var(--bg2);border-radius:14px;padding:8px 10px}
+.rl .e{font-size:26px;width:34px;text-align:center}
+.rl .t{flex:1}.rl .t small{display:block;color:var(--mut);font-size:12px;line-height:1.3}
+.rl .c{display:flex;align-items:center;gap:6px}.rl .c button{width:40px;min-height:40px;padding:0}
+.rl .c b{width:22px;text-align:center}
+#me{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%);z-index:5}
+#me .in{max-width:640px;margin:auto}
+#hold{width:100%;min-height:64px;font-size:18px;background:var(--moon);color:#1a1530;user-select:none;-webkit-user-select:none;touch-action:none}
+#rolecard{position:fixed;inset:0;background:rgba(5,8,20,.96);color:#f3ecd8;display:none;place-items:center;z-index:20;padding:24px;text-align:center}
+#rolecard.on{display:grid}
+#rolecard .big{font-size:84px;line-height:1}
+#rolecard h2{font-size:36px;margin:8px 0}
+#rolecard p{max-width:460px;margin:6px auto;font-size:16px}
+#rolecard .priv{background:#2a1f4a;border-radius:14px;padding:10px 14px;margin-top:12px}
+.ov{position:fixed;inset:0;background:var(--bg);z-index:30;overflow-y:auto;display:none}
+.ov.on{display:block}
+.ov h2{font-size:24px;margin:16px 0 6px}.ov h3{font-size:19px;margin:16px 0 4px}
+.ov p,.ov li{font-size:15px}
+.dead-b{background:#3a1218;color:#ffd6d6;border-radius:14px;padding:10px 14px;margin-bottom:14px;text-align:center}
+.res{background:var(--bg2);border-radius:14px;padding:12px;margin-top:10px;font-size:17px;text-align:center}
+.list{margin:0;padding-left:20px}
+</style></head><body>
+<div class="wrap">
+<header><div class="moon" aria-hidden="true"></div><div><h1>หมาป่า</h1><small id="sub">Werewolf · เล่นด้วยกันต่อหน้า</small></div>
+<div class="hb"><button class="gh" id="helpb">วิธีเล่น</button></div></header>
+<div id="app"></div>
+</div>
+<div id="me" hidden><div class="in"><button id="hold">แตะค้างเพื่อดูบทของคุณ 🤫</button></div></div>
+<div id="rolecard" aria-live="polite"></div>
+<div class="ov" id="help"><div class="wrap" id="helpin"></div></div>
+<script src="room.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rid=()=>Math.random().toString(36).slice(2,8);
+// ---------- roles ----------
+const RL={
+ w:{n:'หมาป่า',e:'🐺',tm:'ฝ่ายหมาป่า',d:'ทุกคืนลืมตาพร้อมเพื่อนหมาป่า แล้วกดเลือกเหยื่อ 1 คนในมือถือ (เลือกคนเดียวกันจะดีที่สุด) กลางวันแกล้งทำเป็นชาวบ้าน อย่าให้ใครจับได้',win:'ชนะเมื่อจำนวนหมาป่าเท่ากับหรือมากกว่าคนที่เหลือ'},
+ ww:{n:'หมาป่าขาว',e:'🐺',tm:'ฝ่ายเดียว (เดี่ยว)',d:'ร่วมล่าเหยื่อกับหมาป่าทุกคืน แต่ทุกคืนที่ 2, 4, 6… จะได้ตื่นอีกรอบเพื่อฆ่าหมาป่าตัวอื่นได้ 1 ตัว (จะข้ามก็ได้) หมาป่าคนอื่นคิดว่าคุณเป็นพวกเดียวกัน',win:'ชนะเมื่อเหลือรอดคนเดียว'},
+ v:{n:'ชาวบ้าน',e:'🧑‍🌾',tm:'ฝ่ายหมู่บ้าน',d:'ไม่มีพลังพิเศษ กลางคืนแค่แตะใครก็ได้แล้วกดยืนยันเพื่อไม่ให้คนอื่นจับได้ กลางวันใช้การสังเกตและเหตุผลหาว่าใครโกหก แล้วโหวตแขวนคอหมาป่า',win:'ชนะเมื่อกำจัดหมาป่าและตัวร้ายทั้งหมดได้'},
+ s:{n:'ผู้หยั่งรู้',e:'🔮',tm:'ฝ่ายหมู่บ้าน',d:'ทุกคืนเลือกส่องผู้เล่น 1 คน แอปจะบอกบทของคนนั้นในมือถือคุณ ระวัง! ถ้าเปิดตัวเร็วเกินไป หมาป่าจะมากินคุณก่อน',win:'ชนะพร้อมหมู่บ้าน'},
+ wi:{n:'แม่มด',e:'🧪',tm:'ฝ่ายหมู่บ้าน',d:'มียา 2 ขวด ใช้ได้อย่างละครั้งตลอดเกม: ยาชุบชีวิต (ช่วยคนที่หมาป่ากัดคืนนั้น ช่วยตัวเองก็ได้) และยาพิษ (ฆ่าใครก็ได้ 1 คน) ทุกคืนแอปจะบอกว่าใครโดนหมาป่ากัด',win:'ชนะพร้อมหมู่บ้าน'},
+ h:{n:'นายพราน',e:'🏹',tm:'ฝ่ายหมู่บ้าน',d:'เมื่อคุณตาย ไม่ว่าจะโดนกัดหรือโดนแขวนคอ คุณได้ยิงปืนนัดสุดท้ายพาใครไปด้วย 1 คน เลือกในมือถือ',win:'ชนะพร้อมหมู่บ้าน'},
+ c:{n:'กามเทพ',e:'💘',tm:'ฝ่ายหมู่บ้าน',d:'คืนแรกคืนเดียว เลือก 2 คนให้เป็นคู่รัก (เลือกตัวเองได้) ถ้าคู่รักคนหนึ่งตาย อีกคนจะตรอมใจตายตาม ถ้าคู่รักเป็นหมาป่ากับชาวบ้าน ทั้งคู่จะชนะเมื่อเหลือรอดแค่สองคน',win:'ชนะพร้อมหมู่บ้าน'},
+ g:{n:'บอดี้การ์ด',e:'🛡️',tm:'ฝ่ายหมู่บ้าน',d:'ทุกคืนเลือกปกป้อง 1 คน (ปกป้องตัวเองได้) ถ้าหมาป่ากัดคนนั้น เขาจะไม่ตาย ห้ามปกป้องคนเดิมสองคืนติดกัน',win:'ชนะพร้อมหมู่บ้าน'},
+ e:{n:'ผู้เฒ่า',e:'👴',tm:'ฝ่ายหมู่บ้าน',d:'แข็งแกร่งมาก หมาป่าต้องกัดคุณ 2 ครั้งถึงจะตาย ครั้งแรกคุณจะรอดแบบเงียบๆ (แต่โดนแขวนคอหรือยาพิษตายทันที)',win:'ชนะพร้อมหมู่บ้าน'},
+ i:{n:'คนบ้าประจำหมู่บ้าน',e:'🤪',tm:'ฝ่ายหมู่บ้าน',d:'ถ้าหมู่บ้านโหวตแขวนคอคุณ จะเปิดเผยว่าเป็นคนบ้าแล้วรอดตาย แต่หลังจากนั้นจะหมดสิทธิ์โหวต (ยังพูดได้)',win:'ชนะพร้อมหมู่บ้าน'},
+ f:{n:'จิ้งจอก',e:'🦊',tm:'ฝ่ายหมู่บ้าน',d:'ทุกคืนเลือก 1 คน แอปจะบอกว่าในกลุ่ม 3 คน (คนนั้น + คนที่นั่งซ้ายและขวาของเขา) มีหมาป่าไหม ถ้าไม่มีเลย คุณจะเสียพลังตลอดเกม (นั่งตามลำดับเลขในแอปนะ)',win:'ชนะพร้อมหมู่บ้าน'},
+ p:{n:'คนเป่าขลุ่ย',e:'🪈',tm:'ฝ่ายเดียว (เดี่ยว)',d:'ทุกคืนเลือกสะกด 2 คน คนที่โดนสะกดจะรู้ในมือถือว่าใครโดนบ้าง แต่ไม่รู้ว่าใครคือคนเป่าขลุ่ย',win:'ชนะทันทีเมื่อคนที่ยังรอดทุกคน (ยกเว้นคุณ) โดนสะกดหมด'},
+ lg:{n:'เด็กหญิงแอบดู',e:'👧',tm:'ฝ่ายหมู่บ้าน',d:'(เล่นนอกแอป) ตอนหมาป่าลืมตา คุณแอบหรี่ตาดูได้ว่าใครเป็นหมาป่า แต่ถ้าหมาป่าจับได้ว่าคุณแอบดู… ระวังโดนกินคืนต่อไป ในแอปคุณเล่นเหมือนชาวบ้าน',win:'ชนะพร้อมหมู่บ้าน'}};
+const ORDER=['w','ww','v','s','wi','h','c','g','e','i','f','p','lg'];
+const NIGHT=['c','s','f','g','w','ww','wi','p'];
+const OPEN={c:'กามเทพ ลืมตา เลือกคนสองคนให้เป็นคู่รัก',s:'ผู้หยั่งรู้ ลืมตา เลือกคนที่อยากรู้บท',f:'จิ้งจอก ลืมตา ดมกลิ่นหาหมาป่า',g:'บอดี้การ์ด ลืมตา เลือกคนที่จะปกป้องคืนนี้',
+ w:'หมาป่า ลืมตา ตกลงกันว่าคืนนี้จะกินใคร',ww:'หมาป่าขาว ลืมตา จะกำจัดหมาป่าตัวไหนไหม',wi:'แม่มด ลืมตา ดูว่าคืนนี้ใครโดนทำร้าย จะใช้ยาไหม',p:'คนเป่าขลุ่ย ลืมตา เลือกคนสองคนที่จะสะกด'};
+const CLOSE={c:'กามเทพ หลับตา',s:'ผู้หยั่งรู้ หลับตา',f:'จิ้งจอก หลับตา',g:'บอดี้การ์ด หลับตา',w:'หมาป่า หลับตา',ww:'หมาป่าขาว หลับตา',wi:'แม่มด หลับตา',p:'คนเป่าขลุ่ย หลับตา'};
+const isWolf=r=>r==='w'||r==='ww';
+// ---------- help ----------
+$('helpin').innerHTML=`<div class="row" style="position:sticky;top:0;background:var(--bg);padding:10px 0"><h2 style="margin:0">วิธีเล่นหมาป่า</h2><button id="helpx" style="flex:none">ปิด</button></div>
+<h3>ภาพรวม</h3><p>หมู่บ้านมีหมาป่าแฝงตัวอยู่ กลางคืนหมาป่าจะออกล่า กลางวันชาวบ้านต้องถกเถียงกันแล้วโหวตแขวนคอคนที่คิดว่าเป็นหมาป่า ฝ่ายไหนทำตามเป้าหมายได้ก่อนชนะ</p>
+<h3>เตรียมตัว</h3><ol class="list"><li>ส่งลิงก์หน้านี้ให้เพื่อน (มีรหัสห้องต่อท้ายลิงก์ให้แล้ว)</li><li>เปิดเครื่องผู้ดำเนินเกม (แนะนำแท็บเล็ต/โน้ตบุ๊กเปิดผ่าน Chrome) วางกลางวง เปิดเสียงดังๆ เครื่องนี้จะพูดคุมเกม</li><li>ทุกคนเปิดในมือถือตัวเอง ใส่ชื่อ และรหัสห้องเดียวกัน</li><li><b>นั่งเป็นวงกลมตามลำดับเลข</b>ที่แอปแสดง (สำคัญกับบทจิ้งจอก)</li><li>เจ้าของห้องเลือกบท ตั้งเวลา แล้วกดเริ่ม</li></ol>
+<h3>ลำดับการเล่น</h3><ol class="list"><li><b>ดูบท</b> แตะค้างปุ่มด้านล่างเพื่อดูบท อ่านวิธีเล่นของบทตัวเอง แล้วกด “พร้อม”</li><li><b>กลางคืน</b> ทุกคนหลับตา (ถือมือถือไว้) เมื่อผู้ดำเนินเกมเรียกบทของคุณ ให้ลืมตา กดเลือกในมือถือ แล้วหลับตา <b>ถ้าไม่ใช่บทของคุณ ก็แตะใครก็ได้แล้วกดยืนยันเหมือนกัน</b> จะได้ไม่มีใครเดาจากเสียงแตะจอ</li><li><b>รุ่งเช้า</b> ผู้ดำเนินเกมประกาศว่าเมื่อคืนใครตาย และเปิดเผยบท</li><li><b>ถกเถียง</b> คุยกันตามเวลาที่จับ ใครโกหก ใครพิรุธ</li><li><b>โหวตลับ</b> ทุกคนกดโหวตในมือถือ ไม่มีใครรู้ว่าใครโหวตใคร คนได้คะแนนสูงสุดโดนแขวนคอ ถ้าคะแนนเสมอไม่มีใครตาย</li><li>วนไปจนมีฝ่ายชนะ</li></ol>
+<h3>กติกาทั่วไป</h3><ul class="list"><li>คนที่ตายแล้ว<b>ห้ามพูด</b> ห้ามทำท่าใบ้</li><li>ห้ามเอามือถือให้คนอื่นดูบท</li><li>นายอำเภอ (ถ้าเปิดใช้) ถูกเลือกตอนเช้าวันแรก โหวตนับ 2 เสียง ถ้าตายจะเลือกผู้สืบทอด</li><li>ถ้าเผลอรีเฟรชหรือเน็ตหลุด แอปจะต่อกลับให้เอง บทยังอยู่</li></ul>
+<h2>บททั้งหมด</h2>${ORDER.map(k=>`<div class="rl" style="margin-bottom:8px;align-items:flex-start"><div class="e">${RL[k].e}</div><div class="t"><b>${RL[k].n}</b> · <span class="tip">${RL[k].tm}</span><small style="font-size:14px">${RL[k].d}</small><small style="font-size:13px;margin-top:4px">🏆 ${RL[k].win}</small></div></div>`).join('')}
+<div style="height:40px"></div>`;
+$('helpb').onclick=()=>$('help').classList.add('on');$('helpx').onclick=()=>$('help').classList.remove('on');
+// ---------- voice ----------
+let tts=null,thVoice=null;
+const pickVoice=()=>{try{thVoice=speechSynthesis.getVoices().find(v=>/^th/i.test(v.lang))||null}catch(e){}};
+try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
+const pickBest=()=>{try{const vs=speechSynthesis.getVoices().filter(v=>/^th/i.test(v.lang));thVoice=vs.find(v=>/premium|enhanced|neural|natural|google/i.test(v.name))||vs[0]||null}catch(e){}};
+try{pickBest();speechSynthesis.addEventListener('voiceschanged',pickBest)}catch(e){}
+let sayTok=0;
+async function say(text){if(!text)return;const tok=++sayTok;const parts=String(text).split(/\s*…\s*/).map(x=>x.trim()).filter(Boolean);
+ if(tts){try{tts.stop&&tts.stop()}catch(e){}try{await tts.speak(parts.map(t=>({text:t,voice:cfgLocal.vo||'rounded',rate:.86,language:'th'})));return}catch(e){}}
+ try{speechSynthesis.cancel();for(const t of parts){if(tok!==sayTok)return;await new Promise(res=>{const u=new SpeechSynthesisUtterance(t);u.lang='th-TH';if(thVoice)u.voice=thVoice;u.rate=.82;u.pitch=.78;u.onend=u.onerror=res;speechSynthesis.speak(u);setTimeout(res,t.length*260+2500)});await new Promise(r2=>setTimeout(r2,650))}}catch(e){}}
+// ambience (host device only), all synthesized
+let AC=null,amb={};
+const ac=()=>{try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}return AC};
+function noiseBuf(){const a=AC,b=a.createBuffer(1,a.sampleRate*2,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b}
+function nightOn(){if(!cfgLocal.amb||!ac()||amb.wind)return;const a=AC,src=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain(),lfo=a.createOscillator(),lg=a.createGain();
+ src.buffer=noiseBuf();src.loop=true;f.type='bandpass';f.frequency.value=380;f.Q.value=.7;g.gain.value=0;g.gain.linearRampToValueAtTime(.09,a.currentTime+3);lfo.frequency.value=.13;lg.gain.value=.05;lfo.connect(lg).connect(g.gain);
+ src.connect(f).connect(g).connect(a.destination);src.start();lfo.start();amb.wind={src,g,lfo};
+ amb.cr=setInterval(()=>{if(Math.random()<.55)return;const t=a.currentTime,o=a.createOscillator(),cg=a.createGain();o.frequency.value=4300+Math.random()*500;o.connect(cg).connect(a.destination);cg.gain.value=0;
+  for(let k=0;k<3+(Math.random()*3|0);k++){cg.gain.setValueAtTime(.025,t+k*.09);cg.gain.setValueAtTime(0,t+k*.09+.045)}o.start(t);o.stop(t+.6)},900)}
+function nightOff(){if(amb.wind){const g=amb.wind.g,a=AC;g.gain.cancelScheduledValues(a.currentTime);g.gain.setValueAtTime(g.gain.value,a.currentTime);g.gain.linearRampToValueAtTime(0,a.currentTime+2);const w=amb.wind;setTimeout(()=>{try{w.src.stop();w.lfo.stop()}catch(e){}},2200);amb.wind=null}clearInterval(amb.cr)}
+function howl(){if(!cfgLocal.amb||!ac())return;const a=AC,t=a.currentTime,mk=(base,vol,del)=>{const o=a.createOscillator(),v=a.createOscillator(),vg=a.createGain(),g=a.createGain(),f=a.createBiquadFilter();
+ o.type='sawtooth';f.type='lowpass';f.frequency.value=1400;v.frequency.value=5.5;vg.gain.value=7;v.connect(vg).connect(o.frequency);
+ o.frequency.setValueAtTime(base*.75,t+del);o.frequency.linearRampToValueAtTime(base*1.25,t+del+.7);o.frequency.linearRampToValueAtTime(base*1.18,t+del+2.2);o.frequency.linearRampToValueAtTime(base*.8,t+del+3);
+ g.gain.setValueAtTime(0,t+del);g.gain.linearRampToValueAtTime(vol,t+del+.4);g.gain.setValueAtTime(vol,t+del+2.3);g.gain.linearRampToValueAtTime(0,t+del+3.1);o.connect(f).connect(g).connect(a.destination);o.start(t+del);v.start(t+del);o.stop(t+del+3.2);v.stop(t+del+3.2)};
+ mk(420,.06,0);mk(560,.035,.9)}
+function birds(){if(!cfgLocal.amb||!ac())return;const a=AC;for(let i=0;i<9;i++){const t=a.currentTime+i*.28+Math.random()*.2,o=a.createOscillator(),g=a.createGain();o.type='sine';
+ o.frequency.setValueAtTime(2600+Math.random()*800,t);o.frequency.exponentialRampToValueAtTime(4200+Math.random()*900,t+.07);o.frequency.exponentialRampToValueAtTime(3000,t+.13);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.04,t+.02);g.gain.linearRampToValueAtTime(0,t+.14);o.connect(g).connect(a.destination);o.start(t);o.stop(t+.16)}}
+function thump(){if(!cfgLocal.amb||!ac())return;const a=AC;[0,.22].forEach((d,k)=>{const t=a.currentTime+d,o=a.createOscillator(),g=a.createGain();o.frequency.setValueAtTime(70,t);o.frequency.exponentialRampToValueAtTime(40,t+.15);g.gain.setValueAtTime(k?.18:.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g).connect(a.destination);o.start(t);o.stop(t+.22)})}
+let ambPh='';function ambience(P){if(!P||P.id===ambPh)return;const prev=ambPh;ambPh=P.id;
+ if(P.k==='night'){const first=!amb.wind;nightOn();if(first){howl();return 1800}}else{nightOff();if(P.k==='dawn'){birds();return 1500}}return 0}
+setInterval(()=>{if(!amHost||!G||!G.ph||!amHost())return;const P=G.ph,left=P.end-Date.now();if((P.k==='vote'||P.k==='talk'||P.k==='elect')&&left>0&&left<10500)thump()},1000);
+let wakeLock=null;const keepAwake=async()=>{try{wakeLock=await navigator.wakeLock?.request('screen')}catch(e){}};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&wakeLock)keepAwake()});
+// ---------- room ----------
+let room=null,Rm=null,me=null,G=null,A=null,lastSaid='',myMem=[],sel=[],wiHeal=false,joinTs=(()=>{try{const v=+sessionStorage.getItem('jt')||Date.now();sessionStorage.setItem('jt',v);return v}catch(e){return Date.now()}})(),cfgLocal={roles:{},tn:25,td:180,tv:45,sh:true,np:false,md:'sim',vo:'rounded',amb:true};
+(async()=>{try{room=await window.claude?.use?.('room')}catch(e){}try{tts=await window.claude?.use?.('tts')}catch(e){}render()})();
+const players=()=>Rm?Rm.peers().filter(p=>p.kind==='viewer'&&p.presence&&typeof p.presence.n==='string'):[];
+const host=()=>players().slice().sort((a,b)=>(a.presence.j-b.presence.j)||(a.peer<b.peer?-1:1))[0];
+const amHost=()=>{const h=host();return !!(h&&h.sameTab)};
+const myPeer=()=>{const p=Rm&&Rm.peers().find(q=>q.sameTab);return p?p.peer:null};
+const pres=pe=>{const p=Rm&&Rm.peers().find(q=>q.peer===pe);return p?p.presence:null};
+const push=extra=>Rm&&Rm.presence({...me,a:A,...extra}).catch(()=>{});
+function readGame(){const h=host(),g=h&&h.presence.g;if(h&&!g&&G&&!h.sameTab){G=null;A=null;myMem=[];return}if(g&&typeof g==='object'&&g.ph&&(!G||g.id!==G.id||g.v>=G.v))G=g}
+function setG(g){g.v=(G&&G.v||0)+1;G=g;push({g,cfg:cfgLocal})}
+const nm=pe=>G&&G.nm[pe]||'?';const role=pe=>G&&G.r[pe];const alive=()=>G?G.pl.filter(p=>G.al[p]):[];
+const rname=pe=>RL[role(pe)]?RL[role(pe)].n:'?';
+// ---------- host engine ----------
+function autoRoles(n){const w=Math.max(1,Math.round(n/4.5)),sp=Math.max(1,Math.floor((n-w)/2)),r={w};['s','wi','h','g','c','i','e','f'].slice(0,sp).forEach(k=>r[k]=1);r.v=n-w-Math.min(sp,8);if(r.v<0)r.v=0;return r}
+const nPlayers=()=>players().filter(p=>!p.presence.np).length;
+function startGame(){const ps=players().filter(p=>!p.presence.np).sort((a,b)=>a.presence.j-b.presence.j),deck=[];
+ for(const k of ORDER)for(let i=0;i<(cfgLocal.roles[k]||0);i++)deck.push(k);if(deck.length!==ps.length)return;
+ deck.sort(()=>Math.random()-.5);const pl=ps.map(p=>p.peer),r={},nmp={},al={};pl.forEach((p,i)=>{r[p]=deck[i];nmp[p]=String(ps[i].presence.n).slice(0,16);al[p]=1});
+ const g={id:rid(),pl,r,nm:nmp,al,n:0,day:0,lv:null,chm:[],wh:0,wp:0,lg:null,sh:null,fo:0,el:0,id2:null,q:[],nx:'',ann:'',nr:{},nq:[],setup:[...new Set(deck)],
+  t:{n:+cfgLocal.tn,d:+cfgLocal.td,v:+cfgLocal.tv},shOn:!!cfgLocal.sh,md:cfgLocal.md==='classic'?'classic':'sim',ph:null,v:0};
+ g.ph={k:'reveal',id:rid(),end:Date.now()+90000,min:Date.now()+4000,act:pl,say:'แจกบทเรียบร้อย ทุกคนแตะค้างปุ่มด้านล่างเพื่อดูบทของตัวเอง แล้วกดพร้อม'};setG(g)}
+const ph=(g,o)=>{g.ph={id:rid(),act:[],min:Date.now()+3000,...o};return g};
+function acted(g){return g.ph.act.every(p=>{const a=pres(p)?.a;return a&&a.s===g.ph.id})}
+const actOf=p=>{const a=pres(p)?.a;return a&&G&&a.s===G.ph.id?a:null};
+function tally(g,voters,weight){const c={};for(const p of voters){const a=actOf(p);if(!a||!Array.isArray(a.t)||!a.t[0])continue;const t=a.t[0];c[t]=(c[t]||0)+(weight?weight(p):1)}return c}
+function topOf(c,allowTie){const e=Object.entries(c).filter(([k])=>k!=='skip'||true).sort((a,b)=>b[1]-a[1]);if(!e.length)return null;if(e[1]&&e[1][1]===e[0][1])return allowTie?e.filter(x=>x[1]===e[0][1])[Math.random()*2|0][0]:'tie';return e[0][0]}
+function kill(g,list,out){for(const p of list){if(!p||!g.al[p])continue;g.al[p]=0;out.push(p);if(g.r[p]==='h')g.q.push({k:'h',p});if(g.sh===p)g.q.push({k:'sh',p});
+  if(g.lv&&g.lv.includes(p)){const o=g.lv.find(x=>x!==p);if(g.al[o])kill(g,[o],out)}}return out}
+const deathText=(g,list)=>list.map(p=>`${g.nm[p]} (${RL[g.r[p]].n})`).join(' และ ');
+function win(g){const al=g.pl.filter(p=>g.al[p]),R=p=>g.r[p];if(!al.length)return 'none';
+ const pip=al.find(p=>R(p)==='p');if(pip&&al.every(p=>p===pip||g.chm.includes(p)))return 'p';
+ if(g.lv&&al.length===2&&g.lv.every(p=>g.al[p])&&isWolf(R(g.lv[0]))!==isWolf(R(g.lv[1])))return 'love';
+ if(al.length===1&&R(al[0])==='ww')return 'ww';
+ const wolves=al.filter(p=>isWolf(R(p))).length,others=al.length-wolves;
+ if(!wolves&&!pip)return 'vil';
+ if(wolves&&wolves>=others&&!pip)return 'wolf';
+ if(wolves&&!others)return 'wolf';return null}
+const WINTXT={vil:'หมู่บ้านชนะ! หมาป่าถูกกำจัดหมดแล้ว',wolf:'หมาป่าชนะ! หมู่บ้านถูกยึดครอง',ww:'หมาป่าขาวชนะ! เหลือรอดเพียงผู้เดียว',p:'คนเป่าขลุ่ยชนะ! ทั้งหมู่บ้านต้องมนตร์สะกด',love:'คู่รักชนะ! ความรักเอาชนะทุกสิ่ง',none:'ไม่มีใครรอดเลย… เสมอ'};
+function after(g){const w=win(g);if(w){const pre=g.ann;g.ann='';return ph(g,{k:'end',w,end:Date.now()+864e5,say:pre+' '+WINTXT[w]})}
+ if(g.q.length){const it=g.q.shift(),pre=g.ann;g.ann='';return ph(g,{k:'prompt',pk:it.k,act:[it.p],end:Date.now()+30000,say:pre+' '+(it.k==='h'?`นายพราน ${g.nm[it.p]} ก่อนสิ้นใจ เลือกยิงใครหนึ่งคน`:`นายอำเภอ ${g.nm[it.p]} เลือกผู้สืบทอดตำแหน่ง`)})}
+ return g.nx==='day'?dayStart(g):nightfall(g)}
+function nightfall(g){g.n++;g.nr={};g.nq=NIGHT.filter(k=>k==='w'?g.setup.some(isWolf):g.setup.includes(k));const pre0=g.ann?g.ann+' … ':'';g.ann='';
+ if(g.md==='sim')return ph(g,{k:'night',r:'W1',act:g.pl.filter(p=>g.al[p]),end:Date.now()+g.t.n*1000,min:Date.now()+7000,say:pre0+`คืนที่ ${g.n} … ราตรีมาเยือน… ทุกคนทำภารกิจลับในมือถือ`});
+ return nextNight(g,pre0+`คืนที่ ${g.n} … ราตรีมาเยือน หมู่บ้านหลับใหล… ทุกคนหลับตาลง`)}
+const roleActors=(g,k)=>g.pl.filter(p=>g.al[p]&&(k==='w'?isWolf(g.r[p]):g.r[p]===k));
+function endWave(g,w){const ks=w===1?['c','s','f','g','w','p']:['wi','ww'];for(const k of ks){if(k==='c'&&g.n!==1)continue;if(k==='ww'&&g.n%2)continue;if(k==='f'&&g.fo)continue;endRole(g,k,roleActors(g,k))}
+ if(w===1){const c={};for(const p of g.ph.act){const a=actOf(p);if(a&&a.q&&g.al[a.q])c[a.q]=(c[a.q]||0)+1}const t=topOf(c,false);g.nr.sus=t&&t!=='tie'?t:null}}
+function nextNight(g,pre){while(g.nq.length){const k=g.nq.shift();if(k==='c'&&g.n!==1)continue;if(k==='ww'&&g.n%2)continue;if(k==='f'&&g.fo)continue;
+  const act=g.pl.filter(p=>g.al[p]&&(k==='w'?isWolf(g.r[p]):g.r[p]===k));
+  return ph(g,{k:'night',r:k,act,end:Date.now()+(act.length?g.t.n*1000:(8+Math.random()*6)*1000),min:Date.now()+6000+Math.random()*3000,say:pre+' … '+OPEN[k]})}
+ return dawn(g,pre)}
+function endRole(g,k,actors){const nr=g.nr,first=p=>{const a=actOf(p);return a&&Array.isArray(a.t)?a.t:[]};
+ if(k==='c'){const a=actors[0]&&first(actors[0]);if(a&&a.length===2&&a[0]!==a[1])g.lv=a.slice(0,2)}
+ if(k==='g'){const t=actors[0]&&first(actors[0])[0];if(t&&t!==g.lg){nr.gd=t;g.lg=t}else g.lg=null}
+ if(k==='f'){const t=actors[0]&&first(actors[0])[0];if(t){const al=g.pl.filter(p=>g.al[p]),i=al.indexOf(t),grp=[al[(i-1+al.length)%al.length],t,al[(i+1)%al.length]];if(!grp.some(p=>isWolf(g.r[p])))g.fo=1}}
+ if(k==='w'&&actors.length){let t=topOf(tally(g,actors),true);const prey=g.pl.filter(p=>g.al[p]&&!isWolf(g.r[p]));if(!t||t==='tie'||!g.al[t]||isWolf(g.r[t]))t=prey[Math.random()*prey.length|0];nr.wv=t||null}
+ if(k==='ww'){const t=actors[0]&&first(actors[0])[0];if(t&&g.r[t]==='w')nr.wk=t}
+ if(k==='wi'&&actors[0]){const a=actOf(actors[0]);if(a&&a.x){if(a.x.h&&!g.wh&&nr.wv){nr.heal=1;g.wh=1}if(a.x.p&&!g.wp&&g.al[a.x.p]){nr.po=a.x.p;g.wp=1}}}
+ if(k==='p'){const t=actors[0]?first(actors[0]).slice(0,2):[];t.forEach(x=>{if(g.al[x]&&!g.chm.includes(x))g.chm.push(x)})}
+ return CLOSE[k]}
+function dawn(g,pre){const nr=g.nr,list=[];const v=nr.wv;
+ if(v&&v!==nr.gd&&!nr.heal){if(g.r[v]==='e'&&!g.el)g.el=1;else list.push(v)}if(nr.wk)list.push(nr.wk);if(nr.po)list.push(nr.po);
+ const dead=kill(g,[...new Set(list)],[]);g.nx='day';
+ const sus=g.md==='sim'&&nr.sus&&g.al[nr.sus]?` … ผู้ที่ถูกสงสัยมากที่สุดเมื่อคืนคือ ${g.nm[nr.sus]}`:'';
+ return ph(g,{k:'dawn',end:Date.now()+15000,say:(pre?pre+' … ':'')+(g.md==='sim'?'รุ่งอรุณมาถึง… ทุกคนวางมือถือ แล้วมองหน้ากัน… ':'รุ่งอรุณมาถึง… ทุกคนลืมตา แล้วมองหน้ากัน… ')+(dead.length?`เมื่อคืนนี้… ${deathText(g,dead)} เสียชีวิต`:'เมื่อคืนนี้… ไม่มีใครตาย')+sus})}
+function dayStart(g){g.day++;const pre=g.ann;g.ann='';if(g.shOn&&!g.sh&&g.day===1)return ph(g,{k:'elect',act:g.pl.filter(p=>g.al[p]),end:Date.now()+60000,say:pre+' ก่อนอื่น มาเลือกนายอำเภอกัน ทุกคนโหวตลับในมือถือ'});return talk(g,pre)}
+function talk(g,pre){return ph(g,{k:'talk',end:Date.now()+g.t.d*1000,say:(pre?pre+' ':'')+`วันที่ ${g.day} ถึงเวลาถกเถียง มีเวลา ${g.t.d>=60?Math.floor(g.t.d/60)+' นาที'+(g.t.d%60?' '+g.t.d%60+' วินาที':''):g.t.d+' วินาที'} ใครคือหมาป่า`})}
+function vote(g){return ph(g,{k:'vote',act:g.pl.filter(p=>g.al[p]&&p!==g.id2),end:Date.now()+g.t.v*1000,say:'หมดเวลาถกเถียง โหวตลับในมือถือว่าจะแขวนคอใคร'})}
+function resolveVote(g){const c=tally(g,g.ph.act,p=>p===g.sh?2:1),t=topOf(c,false);let txt,dead=[];const sc=Object.entries(c).filter(x=>x[0]!=='skip').sort((a,b)=>b[1]-a[1]).map(([p,n])=>`${g.nm[p]} ${n}`).join(', ');
+ if(!t||t==='tie'||t==='skip')txt='คะแนนเสมอหรือไม่มีใครถูกเลือก วันนี้ไม่มีใครถูกแขวนคอ';
+ else if(g.r[t]==='i'&&!g.id2){g.id2=t;txt=`หมู่บ้านเลือกแขวนคอ ${g.nm[t]} แต่เขาคือคนบ้าประจำหมู่บ้าน! รอดตาย แต่หมดสิทธิ์โหวต`}
+ else{dead=kill(g,[t],[]);txt=`หมู่บ้านตัดสินแขวนคอ ${g.nm[t]} เขาคือ${RL[g.r[t]].n}`+(dead.length>1?` และ ${deathText(g,dead.slice(1))} ตรอมใจตายตาม`:'')}
+ g.nx='night';return ph(g,{k:'lynch',score:sc,end:Date.now()+12000,say:txt})}
+function advance(g){g={...g,nr:{...g.nr},q:[...g.q],chm:[...g.chm],al:{...g.al},nq:[...g.nq]};const k=g.ph.k;
+ if(k==='reveal')return nightfall(g);
+ if(k==='night'){if(g.ph.r==='W1'){endWave(g,1);if(g.setup.includes('wi')||(g.setup.includes('ww')&&g.n%2===0))return ph(g,{k:'night',r:'W2',act:g.pl.filter(p=>g.al[p]),end:Date.now()+Math.max(15,g.t.n*.7)*1000,min:Date.now()+6000,say:'ภารกิจที่สอง… บางคนยังมีเรื่องต้องตัดสินใจ… ทุกคนทำภารกิจลับในมือถือ'});return dawn(g,'')}
+  if(g.ph.r==='W2'){endWave(g,2);return dawn(g,'')}endRole(g,g.ph.r,g.ph.act);return nextNight(g,CLOSE[g.ph.r])}
+ if(k==='dawn')return after(g);
+ if(k==='prompt'){const a=actOf(g.ph.act[0]),t=a&&a.t&&a.t[0];if(g.ph.pk==='h'&&t&&g.al[t]){const d=kill(g,[t],[]);g.ann=`นายพรานยิง ${deathText(g,d)}`}if(g.ph.pk==='sh'){g.sh=t&&g.al[t]?t:null;g.ann=g.sh?`นายอำเภอคนใหม่คือ ${g.nm[g.sh]}`:'ไม่มีนายอำเภอคนใหม่'}return after(g)}
+ if(k==='elect'){const t=topOf(tally(g,g.ph.act),true);g.sh=t&&t!=='tie'&&t!=='skip'&&g.al[t]?t:null;return talk(g,g.sh?`นายอำเภอคือ ${g.nm[g.sh]} โหวตของเขานับสองเสียง`:'')}
+ if(k==='talk')return vote(g);
+ if(k==='vote')return resolveVote(g);
+ if(k==='lynch')return after(g);return g}
+function hostTick(){if(!amHost()||!G||G.ph.k==='end')return;const now=Date.now();if(now>=G.ph.end||(G.ph.act.length&&now>=G.ph.min&&acted(G)))setG(advance(G))}
+function adopt(){if(amHost()&&G){const h=host();if(!h.presence.g||h.presence.g.v<G.v)push({g:G,cfg:cfgLocal})}}
+function tick(){if(!Rm)return;readGame();adopt();hostTick();if(amHost()&&G&&G.ph.say&&G.ph.id!==lastSaid){lastSaid=G.ph.id;const d=ambience(G.ph)||0;const t=G.ph.say;setTimeout(()=>say(t),d)}render()}
+// ---------- UI ----------
+function act(o){A={s:G.ph.id,...o};push();render()}
+const pbtn=(p,on,extra='')=>`<button class="pl${sel.includes(p)?' sel':''}${G&&!G.al[p]?' dead':''}" data-p="${esc(p)}" ${on?'':'disabled'}>${esc(nm(p))}<small>ที่นั่ง ${G.pl.indexOf(p)+1}${extra}</small></button>`;
+let renderKey='';
+function render(){const app=$('app');const mp=myPeer();
+ if(!Rm){renderKey='';app.innerHTML=`<div class="card"><div class="tip" id="conn">${room?'เชื่อมต่อแล้ว ✓':'กำลังเชื่อมต่อ…'}</div>
+  <label for="nm">ชื่อเล่น</label><input id="nm" maxlength="16" placeholder="เช่น บอส" value="${esc((()=>{try{return localStorage.getItem('ww_name')||''}catch(e){return''}})())}">
+  <label for="rc">รหัสห้อง (ทุกคนใส่เหมือนกัน)</label><input id="rc" maxlength="10" value="${esc((location.hash.slice(1).match(/^[a-z0-9]{1,10}$/)||[rid().slice(0,5)])[0])}">
+  <button id="go" style="width:100%;margin-top:16px" ${room?'':'disabled'}>เข้าห้อง</button><p class="tip">คนแรกที่เข้าห้องจะเป็น<b>เจ้าของห้องและเครื่องผู้ดำเนินเกม</b> (พูดคุมเกมผ่านลำโพง) ควรเป็นแท็บเล็ตหรือโน้ตบุ๊กที่วางกลางวง</p></div>`;
+  $('go').onclick=async()=>{const n=$('nm').value.trim().slice(0,16),c=$('rc').value.trim().toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,10);if(!n||!c)return;try{localStorage.setItem('ww_name',n)}catch(e){}
+   $('go').disabled=true;try{Rm=await room.join('ww-'+c)}catch(e){$('go').disabled=false;return}me={n,j:joinTs};push();location.hash=c;$('sub').textContent='ห้อง '+c;
+   Rm.onPeers(()=>tick());setInterval(tick,500);try{speechSynthesis.speak(new SpeechSynthesisUtterance(' '))}catch(e){}tick()};return}
+ const hst=amHost(),P=G&&G.ph,myR=role(mp),inGame=G&&G.pl.includes(mp),dead=inGame&&!G.al[mp];
+ document.body.classList.toggle('day',!!P&&['dawn','talk','vote','elect','lynch','end'].includes(P.k));
+ $('me').hidden=!inGame;
+ const key=JSON.stringify([G&&G.v,P&&P.id,sel,A,wiHeal,players().map(p=>[p.peer,p.presence.n,p.presence.np,p.presence.a&&p.presence.a.s,p.presence.cfg&&JSON.stringify(p.presence.cfg)]),hst]);
+ updTimer();if(key===renderKey)return;renderKey=key;
+ if(!G||P.k==='lobby'){app.innerHTML=lobby(hst);bindLobby(hst);return}
+ let h=`<div class="card phase"><div class="k">${phName(P)}</div><div class="say">${esc(P.say)}</div><div class="ring" id="ring"><b id="tm"></b></div></div>`;
+ if(dead&&P.k!=='end')h+=`<div class="dead-b">คุณตายแล้ว 👻 ห้ามพูดหรือใบ้นะ · บทของทุกคน: ${G.pl.map(p=>`${esc(G.nm[p])}=${RL[G.r[p]].n}`).join(', ')}</div>`;
+ h+=body(P,mp,myR,dead,hst);
+ if(hst)h+=`<div class="card"><div class="row"><b style="flex:none">เจ้าของห้อง</b>${P.k==='talk'?'<button class="gh" id="add">+1 นาที</button><button id="skip">ไปโหวตเลย</button>':''}${P.k!=='end'?'<button class="gh" id="nxt">ข้ามขั้นนี้</button>':''}<button class="gh" id="rep">พูดซ้ำ</button><button class="gh" id="stop">กลับล็อบบี้</button></div></div>`;
+ app.innerHTML=h;
+ app.querySelectorAll('.pl[data-p]').forEach(b=>b.onclick=()=>pick(b.dataset.p));
+ const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
+ on('ok',()=>confirmAct(P,mp,myR));on('ready',()=>act({t:['ok']}));on('heal',()=>{wiHeal=!wiHeal;render()});on('vskip',()=>{sel=['skip'];render()});
+ on('add',()=>setG({...G,ph:{...G.ph,end:G.ph.end+60000}}));on('skip',()=>setG({...G,ph:{...G.ph,end:Date.now()}}));on('nxt',()=>setG({...G,ph:{...G.ph,end:Date.now(),min:0}}));
+ on('rep',()=>say(G.ph.say));on('stop',()=>{G=null;nightOff();push({g:null});render()})}
+function phName(P){return{reveal:'ดูบท',night:'🌙 กลางคืน',dawn:'☀️ รุ่งเช้า',prompt:'⚡ ก่อนสิ้นใจ',elect:'เลือกนายอำเภอ',talk:'💬 ถกเถียง',vote:'🗳️ โหวตลับ',lynch:'ผลโหวต',end:'จบเกม'}[P.k]||''}
+function myTask(P,mp){if(!G||!P||P.k!=='night'||!G.al[mp])return null;const r=G.r[mp];
+ if(P.r==='W1'){if(r==='c'&&G.n===1)return 'c';if(r==='s'||r==='g'||r==='p')return r;if(r==='f'&&!G.fo)return 'f';if(isWolf(r))return 'w';return null}
+ if(P.r==='W2'){if(r==='wi'&&!(G.wh&&G.wp))return 'wi';if(r==='ww'&&G.n%2===0)return 'ww';return null}
+ return P.act.includes(mp)?P.r:null}
+function need(P){const k=myTask(P,myPeer());return k==='c'||k==='p'?2:1}
+function body(P,mp,myR,dead,hst){const al=alive(),actor=P.act.includes(mp),done=A&&A.s===P.id;
+ if(P.k==='reveal')return `<div class="card"><p>แตะค้างปุ่ม <b>“ดูบท”</b> ด้านล่าง อ่านวิธีเล่นของบทคุณ แล้วกดพร้อม</p>${actor?`<button id="ready" style="width:100%" ${done?'disabled':''}>${done?'พร้อมแล้ว ✓ รอคนอื่น':'พร้อมแล้ว'}</button>`:''}<p class="tip">พร้อมแล้ว ${P.act.filter(p=>actOf(p)).length}/${P.act.length} คน</p></div>`;
+ if(P.k==='night'){if(!G.pl.includes(mp))return `<div class="card tip">เครื่องผู้ดำเนินเกม · วางไว้กลางวงแล้วฟังเสียง</div>`;if(dead)return '';
+  const tk=myTask(P,mp),k=tk||P.r,mine=!!tk,m=need(P);let info='',targets=al.filter(p=>p!==mp);
+  if(mine){if(k==='c')targets=al;if(k==='g')targets=al.filter(p=>p!==G.lg);if(k==='w')targets=al.filter(p=>!isWolf(G.r[p]));if(k==='ww')targets=al.filter(p=>G.r[p]==='w');if(k==='p')targets=al.filter(p=>p!==mp&&!G.chm.includes(p));
+   if(k==='w'){const mates=G.pl.filter(p=>G.al[p]&&isWolf(G.r[p])&&p!==mp);info=`เพื่อนหมาป่า: ${mates.map(p=>esc(G.nm[p])+(actOf(p)&&actOf(p).t?` → ${esc(nm(actOf(p).t[0]))}`:'')).join(', ')||'ไม่มี'}`}
+   if(k==='wi'){const v=G.nr.wv;info=`คืนนี้หมาป่ากัด: <b>${v?esc(nm(v)):'ไม่มีใคร'}</b><br>${!G.wh&&v?`<button id="heal" class="${wiHeal?'':'gh'}" style="margin-top:8px">${wiHeal?'✓ ใช้ยาชุบชีวิต':'ใช้ยาชุบชีวิต?'}</button>`:'<span class="tip">ยาชุบชีวิต: '+(G.wh?'ใช้ไปแล้ว':'—')+'</span>'}<br><span class="tip">${G.wp?'ยาพิษ: ใช้ไปแล้ว':'แตะชื่อเพื่อใช้ยาพิษ (ไม่แตะ = ไม่ใช้)'}</span>`;if(G.wp)targets=[]}
+   if(k==='s'&&done){const t=A.t[0];info=`🔮 ${esc(nm(t))} คือ <b>${RL[G.r[t]].n}</b>`}
+   if(k==='f'&&done){const t=A.t[0],i=al.indexOf(t),grp=[al[(i-1+al.length)%al.length],t,al[(i+1)%al.length]];info=grp.some(p=>isWolf(G.r[p]))?`🦊 มีหมาป่าอยู่ในกลุ่ม ${grp.map(p=>esc(nm(p))).join(', ')}!`:'🦊 ไม่มีหมาป่าในกลุ่มนี้ (คุณเสียพลังแล้ว)'}}
+  const title=mine?`<b>ภารกิจของคุณ</b> · ${{c:'เลือกคู่รัก 2 คน',s:'เลือกคนที่จะส่องดูบท',f:'เลือกคนที่จะดมกลิ่น',g:'เลือกคนที่จะปกป้อง',w:'เลือกเหยื่อ',ww:'กำจัดหมาป่าตัวไหน (ไม่เลือก = ข้าม)',wi:'ตัดสินใจใช้ยา',p:'เลือก 2 คนที่จะสะกด'}[k]||'เลือก'}`
+  :G.md==='sim'?(P.r==='W1'?'<b>ภารกิจของคุณ</b> · คุณสงสัยใครมากที่สุด? (ผลรวมจะประกาศตอนเช้า)':'<b>ภารกิจของคุณ</b> · คุณไว้ใจใครมากที่สุด?'):'แตะชื่อใครก็ได้แล้วกดยืนยัน (หลอกคนข้างๆ)';
+  if(!info&&G.md==='sim')info='🤫 ปิดจอให้มิดชิด อย่าให้คนข้างๆ เห็น';return `<div class="card"><div>${title}</div>${info?`<div class="res">${info}</div>`:''}<div class="grid">${(mine?targets:al.filter(p=>p!==mp)).map(p=>pbtn(p,!done)).join('')}</div>
+   <button id="ok" style="width:100%;margin-top:12px" ${done?'disabled':''}>${done?'ยืนยันแล้ว ✓ หลับตาได้':'ยืนยัน'}</button>${mine&&k==='ww'||mine&&k==='wi'?'<p class="tip">ไม่เลือกใคร = ข้าม</p>':''}</div>`}
+ if(P.k==='prompt'){if(!actor)return `<div class="card tip">รอ ${esc(nm(P.act[0]))} ตัดสินใจ…</div>`;
+  return `<div class="card"><b>${P.pk==='h'?'🏹 เลือกคนที่จะยิง':'⭐ เลือกนายอำเภอคนใหม่'}</b><div class="grid">${al.filter(p=>p!==mp).map(p=>pbtn(p,!done)).join('')}</div><button id="ok" style="width:100%;margin-top:12px" ${done?'disabled':''}>${done?'ยืนยันแล้ว ✓':'ยืนยัน'}</button></div>`}
+ if(P.k==='vote'||P.k==='elect'){const cnt=P.act.filter(p=>actOf(p)).length;
+  if(!actor)return `<div class="card tip">${dead?'':G.id2===mp?'คุณหมดสิทธิ์โหวต (คนบ้า)':'เครื่องผู้ดำเนินเกม'} · โหวตแล้ว ${cnt}/${P.act.length}</div>`;
+  const list=P.k==='elect'?al:al.filter(p=>p!==mp);
+  return `<div class="card"><b>${P.k==='elect'?'เลือกนายอำเภอ (โหวตลับ)':'โหวตแขวนคอ (ลับ)'}</b>${G.sh===mp?' <span class="tip">คุณเป็นนายอำเภอ โหวตนับ 2</span>':''}<div class="grid">${list.map(p=>pbtn(p,!done,G.sh===p?' · ⭐นายอำเภอ':'')).join('')}${P.k==='vote'?`<button class="pl${sel[0]==='skip'?' sel':''}" id="vskip" ${done?'disabled':''}>งดออกเสียง</button>`:''}</div>
+   <button id="ok" style="width:100%;margin-top:12px" ${done?'disabled':''}>${done?'โหวตแล้ว ✓':'ยืนยันโหวต'}</button><p class="tip">โหวตแล้ว ${cnt}/${P.act.length} คน</p></div>`}
+ if(P.k==='lynch')return `<div class="card"><div class="res">${esc(P.say)}</div>${P.score?`<p class="tip">คะแนน (ไม่บอกว่าใครโหวต): ${esc(P.score)}</p>`:''}</div>`+aliveCard(al);
+ if(P.k==='end')return `<div class="card"><h2 style="margin:0 0 8px">${esc(WINTXT[P.w])}</h2>${G.pl.map(p=>`<div class="rl" style="margin-bottom:6px"><div class="e">${RL[G.r[p]].e}</div><div class="t"><b>${esc(G.nm[p])}</b> <small>${RL[G.r[p]].n}${G.al[p]?' · รอด':' · ตาย'}${G.lv&&G.lv.includes(p)?' · 💘':''}${G.chm.includes(p)?' · 🪈':''}</small></div></div>`).join('')}</div>`;
+ return aliveCard(al)}
+function aliveCard(al){return `<div class="card"><b>ผู้เล่น (นั่งตามลำดับ)</b><div class="grid">${G.pl.map(p=>`<div class="pl${G.al[p]?'':' dead'}">${esc(G.nm[p])}<small>ที่นั่ง ${G.pl.indexOf(p)+1}${G.sh===p?' · ⭐นายอำเภอ':''}${G.id2===p?' · 🤪':''}${G.al[p]?'':' · '+RL[G.r[p]].n}</small></div>`).join('')}</div></div>`}
+function pick(p){const P=G.ph;const m=P.k==='night'&&P.act.includes(myPeer())?need(P):1;if(sel.includes(p))sel=sel.filter(x=>x!==p);else{sel=sel.filter(x=>x!=='skip');sel=[...sel,p].slice(-m)}render()}
+function confirmAct(P,mp,myR){const tk=P.k==='night'?myTask(P,mp):null,mine=P.k==='night'?!!tk:P.act.includes(mp);
+ if(P.k==='night'&&mine){const k=tk;if((k==='c'||k==='p')&&sel.length<2&&!(k==='p'&&alive().filter(p=>p!==mp&&!G.chm.includes(p)).length<2))return;if(['s','g','w','f'].includes(k)&&!sel.length)return;
+  if(k==='wi'){act({t:[],x:{h:wiHeal?1:0,p:sel[0]||null}});wiHeal=false}else act({t:sel.slice()});if(k==='s'&&sel[0])myMem.push(`คืน ${G.n}: ${nm(sel[0])} คือ ${rname(sel[0])}`);if(k==='f'&&sel[0])myMem.push(`คืน ${G.n}: ส่องกลุ่มของ ${nm(sel[0])}`);sel=[];return}
+ if(P.k==='night'){if(G.md==='sim'){act({q:sel[0]||null});sel=[];return}A={s:P.id,fake:1};sel=[];render();return}
+ if(!sel.length)return;act({t:sel.slice()});sel=[]}
+let lastPh='';function updTimer(){if(!G||!G.ph)return;if(G.ph.id!==lastPh){lastPh=G.ph.id;sel=[];wiHeal=false}const r=$('ring'),t=$('tm');if(!r||!t)return;const P=G.ph;
+ if(P.k==='end'){r.style.display='none';return}const left=Math.max(0,P.end-Date.now()),tot=Math.max(1,P.end-(P.st||P.end-left));
+ const s=Math.ceil(left/1000);t.textContent=s>=60?`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`:s;r.style.setProperty('--p',P.k==='talk'?Math.min(1,left/(G.t.d*1000)):Math.min(1,left/30000))}
+setInterval(updTimer,250);
+// ---------- lobby ----------
+function lobby(hst){const ps=players().sort((a,b)=>a.presence.j-b.presence.j),h=host(),cfg=hst?cfgLocal:(h&&h.presence.cfg)||cfgLocal,n=ps.filter(p=>!p.presence.np).length;
+ const total=ORDER.reduce((s,k)=>s+(+cfg.roles?.[k]||0),0);let seat=0;
+ return `<div class="card"><b>ผู้เล่นในห้อง (${n} คน) · นั่งเป็นวงกลมตามเลขนี้</b><div class="grid">${ps.map(p=>`<div class="pl">${esc(p.presence.n)}${p.sameTab?' (คุณ)':''}<small>${p.presence.np?'🎙️ ผู้ดำเนินเกม':'ที่นั่ง '+(++seat)}${h&&h.peer===p.peer?' · 👑':''}</small></div>`).join('')}</div></div>
+ ${hst?`<div class="card"><label style="margin-top:0;display:flex;gap:10px;align-items:center"><input type="checkbox" id="np" ${cfg.np?'checked':''} style="width:24px;height:24px"> เครื่องนี้เป็นผู้ดำเนินเกมอย่างเดียว ไม่ได้เล่น (แนะนำ ถ้ามีเครื่องว่าง)</label>
+  <div class="row" style="margin-top:8px"><button class="gh" id="test">🔊 ทดสอบเสียง</button><button class="gh" id="auto">จัดบทอัตโนมัติ (${n} คน)</button></div></div>`:''}
+ <div class="card"><div class="row"><b>เลือกบท</b><span class="tip" style="text-align:right">${total}/${n} ${total===n?'✓':'(ต้องเท่าจำนวนผู้เล่น)'}</span></div><div class="roles" style="margin-top:10px">
+ ${ORDER.map(k=>`<div class="rl"><div class="e">${RL[k].e}</div><div class="t"><b>${RL[k].n}</b><small>${RL[k].tm}</small></div><div class="c">${hst?`<button class="gh" data-m="${k}">−</button>`:''}<b>${+cfg.roles?.[k]||0}</b>${hst?`<button class="gh" data-a="${k}">+</button>`:''}</div></div>`).join('')}</div></div>
+ <div class="card"><b>ตั้งเวลา</b><div class="row" style="margin-top:8px">${[['tn','กลางคืน/บท (วิ)'],['td','ถกเถียง (วิ)'],['tv','โหวต (วิ)']].map(([k,l])=>`<div><label for="${k}">${l}</label><input id="${k}" type="number" inputmode="numeric" min="10" max="900" value="${+cfg[k]}" ${hst?'':'disabled'}></div>`).join('')}</div>
+  <label for="md">รูปแบบกลางคืน</label><select id="md" ${hst?'':'disabled'} style="width:100%;padding:12px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:16px"><option value="sim" ${cfg.md!=='classic'?'selected':''}>กดพร้อมกัน ไม่ต้องหลับตา (แนะนำ)</option><option value="classic" ${cfg.md==='classic'?'selected':''}>เรียกทีละบท หลับตา (แบบดั้งเดิม)</option></select>
+  ${hst?`<label for="vo">เสียงผู้ดำเนินเกม</label><select id="vo" style="width:100%;padding:12px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:16px">${[['rounded','ทุ้ม นุ่ม (แนะนำ)'],['buttery','อบอุ่น'],['glassy','ใส คม'],['airy','เบา ลึกลับ']].map(([v,l])=>`<option value="${v}" ${cfg.vo===v?'selected':''}>${l}</option>`).join('')}</select>
+  <label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="amb" ${cfg.amb?'checked':''} style="width:24px;height:24px"> เสียงบรรยากาศ (ลม จิ้งหรีด หมาป่าหอน นกร้อง หัวใจเต้น)</label>`:''}
+  <label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="sh" ${cfg.sh?'checked':''} ${hst?'':'disabled'} style="width:24px;height:24px"> มีนายอำเภอ (โหวตนับ 2 เสียง)</label></div>
+ ${hst?`<button id="start" style="width:100%;min-height:58px;font-size:20px" ${total===n&&n>=4&&((cfg.roles.w||0)+(cfg.roles.ww||0))>0?'':'disabled'}>เริ่มเกม</button><p class="tip">ต้องมีผู้เล่นอย่างน้อย 4 คน และหมาป่าอย่างน้อย 1 ตัว</p>`:`<p class="tip" style="text-align:center">รอเจ้าของห้อง ${esc(h?h.presence.n:'')} เริ่มเกม · ระหว่างนี้กด “วิธีเล่น” อ่านบทต่างๆ ได้</p>`}`}
+function bindLobby(hst){if(!hst)return;if(!me.cfgd){me.cfgd=1;if(!Object.keys(cfgLocal.roles).length)cfgLocal.roles=autoRoles(Math.max(4,nPlayers()));push({cfg:cfgLocal})}const sync=()=>{renderKey='';push({cfg:cfgLocal});render()};
+ document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{cfgLocal.roles[b.dataset.a]=(cfgLocal.roles[b.dataset.a]||0)+1;sync()});
+ document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{cfgLocal.roles[b.dataset.m]=Math.max(0,(cfgLocal.roles[b.dataset.m]||0)-1);sync()});
+ ['tn','td','tv'].forEach(k=>$(k).onchange=e=>{cfgLocal[k]=Math.max(10,Math.min(900,+e.target.value||30));sync()});
+ $('sh').onchange=e=>{cfgLocal.sh=e.target.checked;sync()};$('md').onchange=e=>{cfgLocal.md=e.target.value;sync()};$('vo').onchange=e=>{cfgLocal.vo=e.target.value;sync();say('ราตรีมาเยือน… ทุกคนทำภารกิจลับในมือถือ')};$('amb').onchange=e=>{cfgLocal.amb=e.target.checked;sync()};
+ $('np').onchange=e=>{cfgLocal.np=e.target.checked;me.np=cfgLocal.np;sync()};
+ $('auto').onclick=()=>{cfgLocal.roles=autoRoles(nPlayers());sync()};
+ $('test').onclick=()=>{ac();howl();setTimeout(()=>say('ราตรีมาเยือน… ทุกคนทำภารกิจลับในมือถือ'),1800)};
+ $('start').onclick=()=>{keepAwake();ac();try{speechSynthesis.speak(new SpeechSynthesisUtterance(' '))}catch(e){}startGame()}}
+// ---------- role card (hold) ----------
+function roleHTML(){const mp=myPeer(),r=role(mp);if(!r)return '';const R=RL[r],al=G.pl;let priv=[];
+ if(isWolf(r)){const m=al.filter(p=>isWolf(G.r[p])&&p!==mp).map(p=>esc(G.nm[p])+(r==='ww'&&G.r[p]==='w'?'':''));priv.push(m.length?'🐺 ฝูงหมาป่า: '+m.join(', '):'🐺 คุณเป็นหมาป่าตัวเดียว')}
+ if(G.lv&&G.lv.includes(mp)){const o=G.lv.find(p=>p!==mp);priv.push(`💘 คุณเป็นคู่รักกับ <b>${esc(G.nm[o])}</b> (${RL[G.r[o]].n})`)}
+ if(G.chm.includes(mp))priv.push('🪈 คุณโดนสะกด! คนที่โดนสะกด: '+G.chm.map(p=>esc(G.nm[p])).join(', '));
+ if(r==='wi')priv.push(`ยาชุบชีวิต: ${G.wh?'ใช้แล้ว':'ยังมี'} · ยาพิษ: ${G.wp?'ใช้แล้ว':'ยังมี'}`);
+ if(r==='e')priv.push(G.el?'คุณรอดจากการโดนกัดไปแล้ว 1 ครั้ง':'คุณยังมี 2 ชีวิต');
+ if(r==='f'&&G.fo)priv.push('คุณเสียพลังแล้ว');
+ myMem.forEach(m=>priv.push(esc(m)));
+ return `<div><div class="big">${R.e}</div><h2>${R.n}</h2><div style="color:#f6e7b0">${R.tm}</div><p>${R.d}</p><p style="opacity:.8">🏆 ${R.win}</p>${priv.length?`<div class="priv">${priv.join('<br>')}</div>`:''}<p style="opacity:.6;font-size:13px;margin-top:16px">ปล่อยนิ้วเพื่อซ่อน</p></div>`}
+const hold=$('hold'),rc=$('rolecard');
+const show=e=>{e.preventDefault();if(!G)return;rc.innerHTML=roleHTML();rc.classList.add('on')},hide=()=>rc.classList.remove('on');
+hold.addEventListener('pointerdown',show);addEventListener('pointerup',hide);addEventListener('pointercancel',hide);hold.addEventListener('contextmenu',e=>e.preventDefault());
+hold.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter')show(e)});hold.addEventListener('keyup',hide);
+render();
+}
+</script></body></html>
