@@ -60,8 +60,9 @@ main{padding:0 max(4vw,16px) 40px;max-width:1240px;margin:auto}
 .empty{color:var(--mut);padding:30px;text-align:center;grid-column:1/-1}
 @media(max-width:820px){#game{grid-template-columns:1fr}.chat{position:static;height:420px}}
 @media(prefers-reduced-motion:no-preference){.tag.out{transition:opacity .4s}#boom.on div{animation:pop .4s}@keyframes pop{from{transform:scale(.6)}}}
+.art{display:block;width:100%;height:auto}.sign.m{background:none;box-shadow:none;width:64px;height:64px}#boomi{width:min(240px,60vw);margin:0 auto}
 </style></head><body>
-<header><div class="sign" aria-hidden="true"><i></i></div><div><h1>คำต้องห้าม</h1><p>ทุกคนเห็นคำของเพื่อน ยกเว้นคำของตัวเอง หลอกให้เพื่อนพูดออกมาให้ได้</p></div>
+<header><div class="sign m" aria-hidden="true" id="mascot"></div><div><h1>คำต้องห้าม</h1><p>ทุกคนเห็นคำของเพื่อน ยกเว้นคำของตัวเอง หลอกให้เพื่อนพูดออกมาให้ได้</p></div>
 <div class="code" id="codebox" hidden>ห้อง <b id="code"></b><button class="ghost" id="copy">คัดลอกลิงก์ชวนเพื่อน</button></div></header>
 <main>
 <section id="join">
@@ -81,7 +82,8 @@ main{padding:0 max(4vw,16px) 40px;max-width:1240px;margin:auto}
   <form id="say"><input id="text" maxlength="120" placeholder="พิมพ์คุยกัน… ระวังคำต้องห้าม!" autocomplete="off"><button>ส่ง</button></form></aside>
 </section>
 </main>
-<div id="boom" role="alert"><div><span id="boomt">ตกรอบ!</span><p id="boomp"></p><button class="ghost" style="color:#fff;border-color:#fff" id="boomx">ตกลง</button></div></div>
+<div id="boom" role="alert"><div><div id="boomi"></div><span id="boomt">ตกรอบ!</span><p id="boomp"></p><button class="ghost" style="color:#fff;border-color:#fff" id="boomx">ตกลง</button></div></div>
+<script src="art.js"></script>
 <script src="room.js"></script>
 <script>
 {
@@ -95,7 +97,7 @@ const done=new Set();
 try{$('name').value=localStorage.getItem('tb_name')||''}catch(e){}
 $('room').value=(location.hash.slice(1).match(/^[a-z0-9]{1,12}$/)||[rcode()])[0];
 $('copy').onclick=()=>{navigator.clipboard?.writeText(location.href).then(()=>{$('copy').textContent='คัดลอกแล้ว ✓';setTimeout(()=>$('copy').textContent='คัดลอกลิงก์ชวนเพื่อน',1500)}).catch(()=>{})};
-$('boomx').onclick=()=>$('boom').classList.remove('on');
+$('mascot').innerHTML=ART.taboo('mascot');$('boomx').onclick=()=>$('boom').classList.remove('on');
 // ---------- connect ----------
 (async()=>{try{room=await window.claude?.use?.('room')}catch(e){room=null}
  $('conn').textContent=room?'เชื่อมต่อแล้ว ✓ ใส่ชื่อและรหัสห้องได้เลย':'ยังเชื่อมต่อห้องออนไลน์ไม่ได้ ลองรีเฟรชหน้า';
@@ -180,8 +182,8 @@ function render(){const ps=players(),mp=myPeer(),h=host(),hst=amHost();
  const html=all.slice(-80).map(m=>m.sys?`<div class="m sys">${esc(m.sys)}</div>`:`<div class="m${m.mine?' mine':''}"><b>${esc(m.n)}</b>${esc(m.x)}</div>`).join('');
  if(box.dataset.h!==html){box.innerHTML=html;box.dataset.h=html;if(stick)box.scrollTop=box.scrollHeight}
  // boom for me
- if(G&&G.o[mp]&&lastBoom!==G.id){lastBoom=G.id;$('boomt').textContent='ตกรอบ!';$('boomp').textContent=`คำต้องห้ามของคุณคือ “${G.w[mp]}” — ${G.o[mp].why}`;$('boom').classList.add('on')}
- if(G&&G.st==='end'&&G.win===mp&&lastBoom!=='w'+G.id){lastBoom='w'+G.id;$('boomt').textContent='🏆 คุณชนะ!';$('boomp').textContent=`คำของคุณคือ “${G.w[mp]}” รอดมาได้จนจบ`;$('boom').classList.add('on')}
+ if(G&&G.o[mp]&&lastBoom!==G.id){lastBoom=G.id;$('boomi').innerHTML=ART.taboo('boom');$('boomt').textContent='ตกรอบ!';$('boomp').textContent=`คำต้องห้ามของคุณคือ “${G.w[mp]}” — ${G.o[mp].why}`;$('boom').classList.add('on')}
+ if(G&&G.st==='end'&&G.win===mp&&lastBoom!=='w'+G.id){lastBoom='w'+G.id;$('boomi').innerHTML=ART.taboo('trophy');$('boomt').textContent='🏆 คุณชนะ!';$('boomp').textContent=`คำของคุณคือ “${G.w[mp]}” รอดมาได้จนจบ`;$('boom').classList.add('on')}
  document.querySelectorAll('[data-catch]').forEach(b=>b.onclick=()=>{myCatch={id:rcode(),t:b.dataset.catch,g:G.id};push();b.disabled=true});
  document.querySelectorAll('[data-roll]').forEach(b=>b.onclick=()=>reroll(b.dataset.roll))}
 $('say').onsubmit=e=>{e.preventDefault();const x=$('text').value.trim().slice(0,120);if(!x||!R)return;myChat=[...myChat,{x,ts:Date.now()}].slice(-10);push();$('text').value='';render()};

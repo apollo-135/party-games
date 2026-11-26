@@ -63,6 +63,10 @@ label{display:block;font-size:14px;color:var(--mut);margin:12px 0 6px}
 .dead-b{background:#3a1218;color:#ffd6d6;border-radius:14px;padding:10px 14px;margin-bottom:14px;text-align:center}
 .res{background:var(--bg2);border-radius:14px;padding:12px;margin-top:10px;font-size:17px;text-align:center}
 .list{margin:0;padding-left:20px}
+.art{display:block;width:100%;height:auto}
+.rl .e{width:46px;flex:none}.rl .e .art{border-radius:6px}
+.por{width:min(220px,52vw);margin:0 auto 6px}
+.phase .scene{margin:-20px -16px 12px;border-radius:19px 19px 0 0;overflow:hidden;border-bottom:1px solid var(--line)}
 </style></head><body>
 <div class="wrap">
 <header><div class="moon" aria-hidden="true"></div><div><h1>หมาป่า</h1><small id="sub">Werewolf · เล่นด้วยกันต่อหน้า</small></div>
@@ -72,6 +76,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:12px 0 6px}
 <div id="me" hidden><div class="in"><button id="hold">แตะค้างเพื่อดูบทของคุณ 🤫</button></div></div>
 <div id="rolecard" aria-live="polite"></div>
 <div class="ov" id="help"><div class="wrap" id="helpin"></div></div>
+<script src="art.js"></script>
 <script src="room.js"></script>
 <script>
 {
@@ -105,7 +110,7 @@ $('helpin').innerHTML=`<div class="row" style="position:sticky;top:0;background:
 <h3>เตรียมตัว</h3><ol class="list"><li>ส่งลิงก์หน้านี้ให้เพื่อน (มีรหัสห้องต่อท้ายลิงก์ให้แล้ว)</li><li>เปิดเครื่องผู้ดำเนินเกม (แนะนำแท็บเล็ต/โน้ตบุ๊กเปิดผ่าน Chrome) วางกลางวง เปิดเสียงดังๆ เครื่องนี้จะพูดคุมเกม</li><li>ทุกคนเปิดในมือถือตัวเอง ใส่ชื่อ และรหัสห้องเดียวกัน</li><li><b>นั่งเป็นวงกลมตามลำดับเลข</b>ที่แอปแสดง (สำคัญกับบทจิ้งจอก)</li><li>เจ้าของห้องเลือกบท ตั้งเวลา แล้วกดเริ่ม</li></ol>
 <h3>ลำดับการเล่น</h3><ol class="list"><li><b>ดูบท</b> แตะค้างปุ่มด้านล่างเพื่อดูบท อ่านวิธีเล่นของบทตัวเอง แล้วกด “พร้อม”</li><li><b>กลางคืน</b> ทุกคนหลับตา (ถือมือถือไว้) เมื่อผู้ดำเนินเกมเรียกบทของคุณ ให้ลืมตา กดเลือกในมือถือ แล้วหลับตา <b>ถ้าไม่ใช่บทของคุณ ก็แตะใครก็ได้แล้วกดยืนยันเหมือนกัน</b> จะได้ไม่มีใครเดาจากเสียงแตะจอ</li><li><b>รุ่งเช้า</b> ผู้ดำเนินเกมประกาศว่าเมื่อคืนใครตาย และเปิดเผยบท</li><li><b>ถกเถียง</b> คุยกันตามเวลาที่จับ ใครโกหก ใครพิรุธ</li><li><b>โหวตลับ</b> ทุกคนกดโหวตในมือถือ ไม่มีใครรู้ว่าใครโหวตใคร คนได้คะแนนสูงสุดโดนแขวนคอ ถ้าคะแนนเสมอไม่มีใครตาย</li><li>วนไปจนมีฝ่ายชนะ</li></ol>
 <h3>กติกาทั่วไป</h3><ul class="list"><li>คนที่ตายแล้ว<b>ห้ามพูด</b> ห้ามทำท่าใบ้</li><li>ห้ามเอามือถือให้คนอื่นดูบท</li><li>นายอำเภอ (ถ้าเปิดใช้) ถูกเลือกตอนเช้าวันแรก โหวตนับ 2 เสียง ถ้าตายจะเลือกผู้สืบทอด</li><li>ถ้าเผลอรีเฟรชหรือเน็ตหลุด แอปจะต่อกลับให้เอง บทยังอยู่</li></ul>
-<h2>บททั้งหมด</h2>${ORDER.map(k=>`<div class="rl" style="margin-bottom:8px;align-items:flex-start"><div class="e">${RL[k].e}</div><div class="t"><b>${RL[k].n}</b> · <span class="tip">${RL[k].tm}</span><small style="font-size:14px">${RL[k].d}</small><small style="font-size:13px;margin-top:4px">🏆 ${RL[k].win}</small></div></div>`).join('')}
+<h2>บททั้งหมด</h2>${ORDER.map(k=>`<div class="rl" style="margin-bottom:8px;align-items:flex-start"><div class="e">${ART.role(k)}</div><div class="t"><b>${RL[k].n}</b> · <span class="tip">${RL[k].tm}</span><small style="font-size:14px">${RL[k].d}</small><small style="font-size:13px;margin-top:4px">🏆 ${RL[k].win}</small></div></div>`).join('')}
 <div style="height:40px"></div>`;
 $('helpb').onclick=()=>$('help').classList.add('on');$('helpx').onclick=()=>$('help').classList.remove('on');
 // ---------- voice ----------
@@ -246,7 +251,7 @@ function render(){const app=$('app');const mp=myPeer();
  const key=JSON.stringify([G&&G.v,P&&P.id,sel,A,wiHeal,players().map(p=>[p.peer,p.presence.n,p.presence.np,p.presence.a&&p.presence.a.s,p.presence.cfg&&JSON.stringify(p.presence.cfg)]),hst]);
  updTimer();if(key===renderKey)return;renderKey=key;
  if(!G||P.k==='lobby'){app.innerHTML=lobby(hst);bindLobby(hst);return}
- let h=`<div class="card phase"><div class="k">${phName(P)}</div><div class="say">${esc(P.say)}</div><div class="ring" id="ring"><b id="tm"></b></div></div>`;
+ let h=`<div class="card phase"><div class="scene">${ART.village(document.body.classList.contains('day'))}</div><div class="k">${phName(P)}</div><div class="say">${esc(P.say)}</div><div class="ring" id="ring"><b id="tm"></b></div></div>`;
  if(dead&&P.k!=='end')h+=`<div class="dead-b">คุณตายแล้ว 👻 ห้ามพูดหรือใบ้นะ · บทของทุกคน: ${G.pl.map(p=>`${esc(G.nm[p])}=${RL[G.r[p]].n}`).join(', ')}</div>`;
  h+=body(P,mp,myR,dead,hst);
  if(hst)h+=`<div class="card"><div class="row"><b style="flex:none">เจ้าของห้อง</b>${P.k==='talk'?'<button class="gh" id="add">+1 นาที</button><button id="skip">ไปโหวตเลย</button>':''}${P.k!=='end'?'<button class="gh" id="nxt">ข้ามขั้นนี้</button>':''}<button class="gh" id="rep">พูดซ้ำ</button><button class="gh" id="stop">กลับล็อบบี้</button></div></div>`;
@@ -283,7 +288,7 @@ function body(P,mp,myR,dead,hst){const al=alive(),actor=P.act.includes(mp),done=
   return `<div class="card"><b>${P.k==='elect'?'เลือกนายอำเภอ (โหวตลับ)':'โหวตแขวนคอ (ลับ)'}</b>${G.sh===mp?' <span class="tip">คุณเป็นนายอำเภอ โหวตนับ 2</span>':''}<div class="grid">${list.map(p=>pbtn(p,!done,G.sh===p?' · ⭐นายอำเภอ':'')).join('')}${P.k==='vote'?`<button class="pl${sel[0]==='skip'?' sel':''}" id="vskip" ${done?'disabled':''}>งดออกเสียง</button>`:''}</div>
    <button id="ok" style="width:100%;margin-top:12px" ${done?'disabled':''}>${done?'โหวตแล้ว ✓':'ยืนยันโหวต'}</button><p class="tip">โหวตแล้ว ${cnt}/${P.act.length} คน</p></div>`}
  if(P.k==='lynch')return `<div class="card"><div class="res">${esc(P.say)}</div>${P.score?`<p class="tip">คะแนน (ไม่บอกว่าใครโหวต): ${esc(P.score)}</p>`:''}</div>`+aliveCard(al);
- if(P.k==='end')return `<div class="card"><h2 style="margin:0 0 8px">${esc(WINTXT[P.w])}</h2>${G.pl.map(p=>`<div class="rl" style="margin-bottom:6px"><div class="e">${RL[G.r[p]].e}</div><div class="t"><b>${esc(G.nm[p])}</b> <small>${RL[G.r[p]].n}${G.al[p]?' · รอด':' · ตาย'}${G.lv&&G.lv.includes(p)?' · 💘':''}${G.chm.includes(p)?' · 🪈':''}</small></div></div>`).join('')}</div>`;
+ if(P.k==='end')return `<div class="card"><h2 style="margin:0 0 8px">${esc(WINTXT[P.w])}</h2>${G.pl.map(p=>`<div class="rl" style="margin-bottom:6px"><div class="e">${ART.role(G.r[p])}</div><div class="t"><b>${esc(G.nm[p])}</b> <small>${RL[G.r[p]].n}${G.al[p]?' · รอด':' · ตาย'}${G.lv&&G.lv.includes(p)?' · 💘':''}${G.chm.includes(p)?' · 🪈':''}</small></div></div>`).join('')}</div>`;
  return aliveCard(al)}
 function aliveCard(al){return `<div class="card"><b>ผู้เล่น (นั่งตามลำดับ)</b><div class="grid">${G.pl.map(p=>`<div class="pl${G.al[p]?'':' dead'}">${esc(G.nm[p])}<small>ที่นั่ง ${G.pl.indexOf(p)+1}${G.sh===p?' · ⭐นายอำเภอ':''}${G.id2===p?' · 🤪':''}${G.al[p]?'':' · '+RL[G.r[p]].n}</small></div>`).join('')}</div></div>`}
 function pick(p){const P=G.ph;const m=P.k==='night'&&P.act.includes(myPeer())?need(P):1;if(sel.includes(p))sel=sel.filter(x=>x!==p);else{sel=sel.filter(x=>x!=='skip');sel=[...sel,p].slice(-m)}render()}
@@ -303,7 +308,7 @@ function lobby(hst){const ps=players().sort((a,b)=>a.presence.j-b.presence.j),h=
  ${hst?`<div class="card"><label style="margin-top:0;display:flex;gap:10px;align-items:center"><input type="checkbox" id="np" ${cfg.np?'checked':''} style="width:24px;height:24px"> เครื่องนี้เป็นผู้ดำเนินเกมอย่างเดียว ไม่ได้เล่น (แนะนำ ถ้ามีเครื่องว่าง)</label>
   <div class="row" style="margin-top:8px"><button class="gh" id="test">🔊 ทดสอบเสียง</button><button class="gh" id="auto">จัดบทอัตโนมัติ (${n} คน)</button></div></div>`:''}
  <div class="card"><div class="row"><b>เลือกบท</b><span class="tip" style="text-align:right">${total}/${n} ${total===n?'✓':'(ต้องเท่าจำนวนผู้เล่น)'}</span></div><div class="roles" style="margin-top:10px">
- ${ORDER.map(k=>`<div class="rl"><div class="e">${RL[k].e}</div><div class="t"><b>${RL[k].n}</b><small>${RL[k].tm}</small></div><div class="c">${hst?`<button class="gh" data-m="${k}">−</button>`:''}<b>${+cfg.roles?.[k]||0}</b>${hst?`<button class="gh" data-a="${k}">+</button>`:''}</div></div>`).join('')}</div></div>
+ ${ORDER.map(k=>`<div class="rl"><div class="e">${ART.role(k)}</div><div class="t"><b>${RL[k].n}</b><small>${RL[k].tm}</small></div><div class="c">${hst?`<button class="gh" data-m="${k}">−</button>`:''}<b>${+cfg.roles?.[k]||0}</b>${hst?`<button class="gh" data-a="${k}">+</button>`:''}</div></div>`).join('')}</div></div>
  <div class="card"><b>ตั้งเวลา</b><div class="row" style="margin-top:8px">${[['tn','กลางคืน/บท (วิ)'],['td','ถกเถียง (วิ)'],['tv','โหวต (วิ)']].map(([k,l])=>`<div><label for="${k}">${l}</label><input id="${k}" type="number" inputmode="numeric" min="10" max="900" value="${+cfg[k]}" ${hst?'':'disabled'}></div>`).join('')}</div>
   <label for="md">รูปแบบกลางคืน</label><select id="md" ${hst?'':'disabled'} style="width:100%;padding:12px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:16px"><option value="sim" ${cfg.md!=='classic'?'selected':''}>กดพร้อมกัน ไม่ต้องหลับตา (แนะนำ)</option><option value="classic" ${cfg.md==='classic'?'selected':''}>เรียกทีละบท หลับตา (แบบดั้งเดิม)</option></select>
   ${hst?`<label for="vo">เสียงผู้ดำเนินเกม</label><select id="vo" style="width:100%;padding:12px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:16px">${[['rounded','ทุ้ม นุ่ม (แนะนำ)'],['buttery','อบอุ่น'],['glassy','ใส คม'],['airy','เบา ลึกลับ']].map(([v,l])=>`<option value="${v}" ${cfg.vo===v?'selected':''}>${l}</option>`).join('')}</select>
@@ -328,7 +333,7 @@ function roleHTML(){const mp=myPeer(),r=role(mp);if(!r)return '';const R=RL[r],a
  if(r==='e')priv.push(G.el?'คุณรอดจากการโดนกัดไปแล้ว 1 ครั้ง':'คุณยังมี 2 ชีวิต');
  if(r==='f'&&G.fo)priv.push('คุณเสียพลังแล้ว');
  myMem.forEach(m=>priv.push(esc(m)));
- return `<div><div class="big">${R.e}</div><h2>${R.n}</h2><div style="color:#f6e7b0">${R.tm}</div><p>${R.d}</p><p style="opacity:.8">🏆 ${R.win}</p>${priv.length?`<div class="priv">${priv.join('<br>')}</div>`:''}<p style="opacity:.6;font-size:13px;margin-top:16px">ปล่อยนิ้วเพื่อซ่อน</p></div>`}
+ return `<div><div class="por">${ART.role(r)}</div><h2>${R.n}</h2><div style="color:#f6e7b0">${R.tm}</div><p>${R.d}</p><p style="opacity:.8">🏆 ${R.win}</p>${priv.length?`<div class="priv">${priv.join('<br>')}</div>`:''}<p style="opacity:.6;font-size:13px;margin-top:16px">ปล่อยนิ้วเพื่อซ่อน</p></div>`}
 const hold=$('hold'),rc=$('rolecard');
 const show=e=>{e.preventDefault();if(!G)return;rc.innerHTML=roleHTML();rc.classList.add('on')},hide=()=>rc.classList.remove('on');
 hold.addEventListener('pointerdown',show);addEventListener('pointerup',hide);addEventListener('pointercancel',hide);hold.addEventListener('contextmenu',e=>e.preventDefault());

@@ -8,9 +8,10 @@ main{width:min(560px,100%)}h1{font-size:clamp(34px,8vw,52px);line-height:1.05;ma
 a{display:flex;gap:16px;align-items:center;text-decoration:none;color:inherit;background:#1d2958;border:1px solid #2c3a78;border-radius:20px;padding:18px 20px;margin-bottom:14px}
 a:focus-visible{outline:3px solid #f6e7b0}a b{font-size:24px;display:block}a small{color:#a8b0d0}
 .i{width:64px;height:64px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:30px}
+.i svg{width:64px;height:64px;border-radius:12px}.i.c{width:64px;height:76px;border-radius:10px;overflow:hidden;background:none}
 </style></head><body><main>
 <h1>เกมปาร์ตี้กับเพื่อน</h1><p>เลือกเกม แล้วส่งลิงก์ห้องให้เพื่อน ไม่ต้องสมัครอะไรเลย</p>
-<a href="werewolf.html"><span class="i" style="background:#f6e7b0;color:#1a1530">🐺</span><span><b>หมาป่า</b><small>Werewolf · นั่งเล่นด้วยกัน มีผู้ดำเนินเกมพูดให้ โหวตลับในมือถือ</small></span></a>
-<a href="spy.html"><span class="i" style="background:#20252c;border:3px solid #e0443a;color:#e0443a;font-size:16px;font-weight:700">SPY</span><span><b>สปาย</b><small>2 โหมด: สถานที่ลับ (Spyfall) และคำคล้ายกัน (Undercover)</small></span></a>
-<a href="taboo.html"><span class="i" style="background:#e8432e">🤐</span><span><b>คำต้องห้าม</b><small>หลอกให้เพื่อนพูดคำของตัวเอง ใครพูดตกรอบ</small></span></a>
-</main></body></html>
+<a href="werewolf.html"><span class="i c" data-c="werewolf"></span><span><b>หมาป่า</b><small>Werewolf · นั่งเล่นด้วยกัน มีผู้ดำเนินเกมพูดให้ โหวตลับในมือถือ</small></span></a>
+<a href="spy.html"><span class="i c" data-c="spy"></span><span><b>สปาย</b><small>2 โหมด: สถานที่ลับ (Spyfall) และคำคล้ายกัน (Undercover)</small></span></a>
+<a href="taboo.html"><span class="i c" data-c="taboo" style="height:64px"></span><span><b>คำต้องห้าม</b><small>หลอกให้เพื่อนพูดคำของตัวเอง ใครพูดตกรอบ</small></span></a>
+</main><script src="art.js"></script><script>document.querySelectorAll("[data-c]").forEach(e=>e.innerHTML=ART.cover(e.dataset.c))</script></body></html>

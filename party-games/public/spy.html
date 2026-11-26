@@ -2,6 +2,7 @@
 <html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>สปาย Spy</title>
 <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="art.js"></script>
 <script src="room.js"></script>
 <style>
 /* VOICE: film-noir briefing, sly and playful
@@ -60,6 +61,11 @@ table{width:100%;border-collapse:collapse}td{padding:6px 4px;border-bottom:1px s
 .ov{position:fixed;inset:0;background:var(--bg);z-index:30;overflow-y:auto;display:none}.ov.on{display:block}
 .ov h2{font-size:24px;margin:16px 0 6px}.ov h3{font-size:19px;margin:16px 0 4px}.ov p,.ov li{font-size:15px}
 .list{margin:0;padding-left:20px}
+.art{display:block;width:100%;height:auto}
+.rl .e{width:46px;flex:none}.rl .e .art{border-radius:6px}
+.por{width:min(220px,52vw);margin:0 auto 6px}
+.phase .scene{margin:-20px -16px 12px;border-radius:19px 19px 0 0;overflow:hidden;border-bottom:1px solid var(--line)}
+#rolecard .por{width:min(190px,46vw)}
 </style></head><body>
 <div class="wrap">
 <header><div class="stamp">SPY</div><div><h1>สปาย</h1><small id="sub">หาตัวสายลับให้เจอ</small></div>
@@ -178,7 +184,7 @@ function render(){const app=$('app'),mp=myPeer();
  const key=JSON.stringify([G&&G.v,P&&P.id,sel,A,[...crossed],players().map(p=>[p.peer,p.presence.n,p.presence.np,p.presence.a&&p.presence.a.s,JSON.stringify(p.presence.cfg||'')]),hst]);
  updTimer();if(key===renderKey)return;renderKey=key;
  if(!G){app.innerHTML=lobby(hst);bindLobby(hst);return}
- let h=`<div class="card phase"><div class="k">${{reveal:'เปิดแฟ้มลับ',play:'🔎 สืบสวน',guess:'🕵️ สปายเดาสถานที่',lastguess:'🕵️ โอกาสสุดท้าย',vote:'🗳️ โหวตลับ',desc:'🗣️ อธิบายคำ',white:'Mr. White เดาคำ',res:'สรุปผล'}[P.k]} · รอบที่ ${G.rd}</div><div class="say">${esc(P.say.replace(/\s*…\s*/g,' '))}</div>${P.k==='res'?'':'<div class="ring" id="ring"><b id="tm"></b></div>'}</div>`;
+ let h=`<div class="card phase"><div class="scene">${ART.city()}</div><div class="k">${{reveal:'เปิดแฟ้มลับ',play:'🔎 สืบสวน',guess:'🕵️ สปายเดาสถานที่',lastguess:'🕵️ โอกาสสุดท้าย',vote:'🗳️ โหวตลับ',desc:'🗣️ อธิบายคำ',white:'Mr. White เดาคำ',res:'สรุปผล'}[P.k]} · รอบที่ ${G.rd}</div><div class="say">${esc(P.say.replace(/\s*…\s*/g,' '))}</div>${P.k==='res'?'':'<div class="ring" id="ring"><b id="tm"></b></div>'}</div>`;
  h+=body(P,mp,hst);
  if(hst)h+=`<div class="card"><div class="row"><b style="flex:none">เจ้าของห้อง</b>${P.k==='play'?'<button id="tovote">โหวตเลย</button><button class="gh" id="add">+1 นาที</button>':''}${P.k==='desc'?'<button class="gh" id="nxt">ข้ามตานี้</button>':''}${P.k==='res'?'<button id="again">เล่นรอบใหม่</button>':''}<button class="gh" id="rep">พูดซ้ำ</button><button class="gh" id="stop">กลับล็อบบี้</button></div></div>`;
  app.innerHTML=h;
@@ -205,7 +211,7 @@ function body(P,mp,hst){const inGame=G.pl.includes(mp),actor=P.act.includes(mp),
  if(P.k==='res'){const W={civ:'🏆 ชาวบ้านชนะ!',spy:'🕵️ สปายชนะ!',spyguess:'🕵️ สปายชนะ! (เดาถูก)',und:'🕵️ สปายชนะ!',white:'👻 Mr. White ชนะ!'}[P.win];
   const rows=G.md==='loc'?G.pl.map(p=>`<tr><td>${esc(nm(p))}</td><td style="text-align:left;font-weight:400">${G.spy.includes(p)?'<b style="color:var(--red)">สปาย</b>':esc(G.role[p])}</td></tr>`).join('')
    :G.pl.map(p=>`<tr><td>${esc(nm(p))}${G.al[p]?'':' <span class="tip">(ออก)</span>'}</td><td style="text-align:left;font-weight:400">${G.rl[p]==='c'?esc(G.cw):G.rl[p]==='u'?`<b style="color:var(--red)">สปาย · ${esc(G.uw)}</b>`:'<b style="color:var(--red)">Mr. White</b>'}</td></tr>`).join('');
-  return `<div class="card"><h2 style="margin:0 0 4px">${W}</h2>${G.md==='loc'?`<div class="res">สถานที่: <b>${esc(G.loc)}</b></div>`:`<div class="res">ชาวบ้าน: <b>${esc(G.cw)}</b> · สปาย: <b>${esc(G.uw)}</b></div>`}<table style="margin-top:10px">${rows}</table></div>`+scoreCard()}
+  return `<div class="card"><div class="por" style="width:min(160px,40vw)">${/civ/.test(P.win)?ART.spy('civ'):P.win==='white'?ART.spy('white'):ART.spy('spy')}</div><h2 style="margin:0 0 4px;text-align:center">${W}</h2>${G.md==='loc'?`<div class="res">สถานที่: <b>${esc(G.loc)}</b></div>`:`<div class="res">ชาวบ้าน: <b>${esc(G.cw)}</b> · สปาย: <b>${esc(G.uw)}</b></div>`}<table style="margin-top:10px">${rows}</table></div>`+scoreCard()}
  return ''}
 const outList=()=>G.out.length?`<p class="tip" style="margin-top:10px">ถูกคัดออก: ${G.out.map(p=>esc(nm(p))+' ('+(G.rl[p]==='c'?'ชาวบ้าน':G.rl[p]==='u'?'สปาย':'Mr. White')+')').join(', ')}</p>`:'';
 function scoreCard(){const s=Object.entries(G.sc||{}).sort((a,b)=>b[1]-a[1]);return `<div class="card"><b>🏅 คะแนนสะสม</b><table style="margin-top:6px">${s.map(([p,v],i)=>`<tr><td>${i===0&&v>0?'👑 ':''}${esc(G.nm[p]||'?')}</td><td>${v}</td></tr>`).join('')}</table></div>`}
@@ -242,10 +248,10 @@ function bindLobby(hst){if(!hst)return;if(!me.cfgd){me.cfgd=1;push({cfg:cfgLocal
  $('start').onclick=()=>{keepAwake();ac();try{speechSynthesis.speak(new SpeechSynthesisUtterance(' '))}catch(e){}newRound(null)}}
 // ---------- secret card ----------
 function cardHTML(){const mp=myPeer();if(!G||!G.pl.includes(mp))return '';
- if(G.md==='loc'){if(G.spy.includes(mp))return `<div class="file"><div class="tip">แฟ้มลับ · รอบที่ ${G.rd}</div><div class="big spy">คุณคือสปาย 🕵️</div><p>คุณไม่รู้สถานที่ ฟังคำถามคำตอบของคนอื่นแล้วเดา ทำตัวให้เนียน</p>${G.spy.length>1?'<p class="tip">เกมนี้มีสปายมากกว่า 1 คน (คุณไม่รู้ว่าใคร)</p>':''}<p class="tip">ปล่อยนิ้วเพื่อซ่อน</p></div>`;
-  return `<div class="file"><div class="tip">แฟ้มลับ · รอบที่ ${G.rd}</div><div class="tip" style="margin-top:8px">สถานที่</div><div class="big">${esc(G.loc)}</div><div class="tip">บทบาทของคุณ</div><div style="font-size:24px;font-weight:600">${esc(G.role[mp])}</div><p>ตอบคำถามให้เพื่อนรู้ว่าคุณรู้สถานที่ แต่อย่าชัดจนสปายเดาได้</p><p class="tip">ปล่อยนิ้วเพื่อซ่อน</p></div>`}
- const r=G.rl[mp];if(r==='w')return `<div class="file"><div class="tip">แฟ้มลับ · รอบที่ ${G.rd}</div><div class="big spy">Mr. White 👻</div><p>คุณไม่ได้คำ! ฟังคนอื่นอธิบายแล้วพูดให้เนียน ถ้าโดนคัดออกจะได้เดาคำ 1 ครั้ง</p><p class="tip">ปล่อยนิ้วเพื่อซ่อน</p></div>`;
- return `<div class="file"><div class="tip">แฟ้มลับ · รอบที่ ${G.rd}</div><div class="tip" style="margin-top:8px">คำของคุณ</div><div class="big">${esc(r==='u'?G.uw:G.cw)}</div><p>อธิบายคำนี้ทีละอย่าง แต่อย่าบอกตรงเกินไป บางคนอาจได้คำที่ต่างออกไป… หรือคุณเองอาจเป็นสปายโดยไม่รู้ตัว</p><p class="tip">ปล่อยนิ้วเพื่อซ่อน</p></div>`}
+ if(G.md==='loc'){if(G.spy.includes(mp))return `<div class="file"><div class="tip">แฟ้มลับ · รอบที่ ${G.rd}</div><div class="por">${ART.spy('spy')}</div><div class="big spy">คุณคือสปาย</div><p>คุณไม่รู้สถานที่ ฟังคำถามคำตอบของคนอื่นแล้วเดา ทำตัวให้เนียน</p>${G.spy.length>1?'<p class="tip">เกมนี้มีสปายมากกว่า 1 คน (คุณไม่รู้ว่าใคร)</p>':''}<p class="tip">ปล่อยนิ้วเพื่อซ่อน</p></div>`;
+  return `<div class="file"><div class="tip">แฟ้มลับ · รอบที่ ${G.rd}</div><div class="por">${ART.spy('civ')}</div><div class="tip" style="margin-top:8px">สถานที่</div><div class="big">${esc(G.loc)}</div><div class="tip">บทบาทของคุณ</div><div style="font-size:24px;font-weight:600">${esc(G.role[mp])}</div><p>ตอบคำถามให้เพื่อนรู้ว่าคุณรู้สถานที่ แต่อย่าชัดจนสปายเดาได้</p><p class="tip">ปล่อยนิ้วเพื่อซ่อน</p></div>`}
+ const r=G.rl[mp];if(r==='w')return `<div class="file"><div class="tip">แฟ้มลับ · รอบที่ ${G.rd}</div><div class="por">${ART.spy('white')}</div><div class="big spy">Mr. White</div><p>คุณไม่ได้คำ! ฟังคนอื่นอธิบายแล้วพูดให้เนียน ถ้าโดนคัดออกจะได้เดาคำ 1 ครั้ง</p><p class="tip">ปล่อยนิ้วเพื่อซ่อน</p></div>`;
+ return `<div class="file"><div class="tip">แฟ้มลับ · รอบที่ ${G.rd}</div><div class="por">${ART.spy('civ')}</div><div class="tip" style="margin-top:8px">คำของคุณ</div><div class="big">${esc(r==='u'?G.uw:G.cw)}</div><p>อธิบายคำนี้ทีละอย่าง แต่อย่าบอกตรงเกินไป บางคนอาจได้คำที่ต่างออกไป… หรือคุณเองอาจเป็นสปายโดยไม่รู้ตัว</p><p class="tip">ปล่อยนิ้วเพื่อซ่อน</p></div>`}
 const hold=$('hold'),rc=$('rolecard');
 const show=e=>{e.preventDefault();if(!G)return;rc.innerHTML=cardHTML();rc.classList.add('on')},hide=()=>rc.classList.remove('on');
 hold.addEventListener('pointerdown',show);addEventListener('pointerup',hide);addEventListener('pointercancel',hide);hold.addEventListener('contextmenu',e=>e.preventDefault());
