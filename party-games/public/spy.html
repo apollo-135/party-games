@@ -79,7 +79,7 @@ table{width:100%;border-collapse:collapse}td{padding:6px 4px;border-bottom:1px s
 <h3>เตรียมตัว</h3><ol class="list"><li>คนแรกที่เข้าห้องเป็นเจ้าของห้อง ใช้เครื่องนี้เป็นลำโพงกลางได้ (ติ๊ก “ผู้ดำเนินเกมอย่างเดียว”)</li><li>ส่งลิงก์ห้องให้เพื่อน ทุกคนเปิดในมือถือตัวเอง</li><li>เจ้าของห้องเลือกโหมด จำนวนสปาย เวลา แล้วกดเริ่ม</li><li>แตะค้างปุ่มด้านล่างเพื่อดูแฟ้มลับ แล้วกด “พร้อม”</li></ol>
 <h2>โหมด A: สถานที่ลับ</h2>
 <p>ทุกคนได้<b>สถานที่เดียวกัน</b> + บทบาทของตัวเอง (เช่น โรงพยาบาล — หมอ) ยกเว้น<b>สปาย</b>ที่ไม่รู้ว่าอยู่ที่ไหน</p>
-<ol class="list"><li>แอปสุ่มคนถามคนแรก เขาถามใครก็ได้ 1 คำถาม เช่น “ที่นี่ต้องแต่งตัวยังไง?”</li><li>คนที่ถูกถามตอบ แล้วเป็นคนถามต่อ (ห้ามถามกลับคนที่เพิ่งถามตัวเอง)</li><li>ตอบให้เพื่อนรู้ว่า “ฉันรู้สถานที่นะ” แต่อย่าชัดจนสปายเดาได้</li><li>หมดเวลา → ทุกคนโหวตลับว่าใครคือสปาย</li></ol>
+<ol class="list"><li>แอปสุ่มคนถามคนแรก เขาถามใครก็ได้ 1 คำถาม เช่น “ที่นี่ต้องแต่งตัวยังไง?”</li><li>คนถามแตะชื่อคนที่ตัวเองถามในมือถือ จอทุกเครื่องจะขึ้นว่าตาใคร · คนที่ถูกถามตอบ แล้วเป็นคนถามต่อ (ห้ามถามกลับคนที่เพิ่งถามตัวเอง)</li><li>ถามกันวนไปเรื่อยๆ จนหมดเวลาสืบสวนรวม · ถ้าเปิดจับเวลาต่อคำถาม ผู้ดำเนินเกมจะเตือนเมื่อใครคิดนานเกินไป</li><li>ตอบให้เพื่อนรู้ว่า “ฉันรู้สถานที่นะ” แต่อย่าชัดจนสปายเดาได้</li><li>หมดเวลา → ทุกคนโหวตลับว่าใครคือสปาย</li></ol>
 <p><b>สปาย</b>ฟังคำตอบแล้วแนบเนียน กด <b>“ฉันรู้แล้ว! ขอเดาสถานที่”</b> ได้ทุกเมื่อ ถ้าถูกชนะทันที ถ้าผิดแพ้ทันที<br>ถ้าโดนโหวตจับได้ สปายยังได้โอกาสเดาสถานที่ 1 ครั้งสุดท้าย</p>
 <p class="tip">คะแนน: ชาวบ้านชนะ +1 ทุกคน · สปายรอด +2 · สปายเดาสถานที่ถูก +4</p>
 <h2>โหมด B: คำคล้ายกัน</h2>
@@ -107,7 +107,7 @@ function sting(){if(cfgLocal.voice===false||!ac())return;const a=AC,t=a.currentT
 let wake=null;const keepAwake=async()=>{try{wake=await navigator.wakeLock?.request('screen')}catch(e){}};
 // ---------- room ----------
 let room=null,Rm=null,me=null,G=null,A=null,lastSaid='',sel=[],crossed=new Set(),joinTs=(()=>{try{const v=+sessionStorage.getItem('jt')||Date.now();sessionStorage.setItem('jt',v);return v}catch(e){return Date.now()}})();
-let cfgLocal={md:'loc',spies:1,und:1,mw:0,tl:480,tt:30,tv:45,np:false,cl:'',cw:'',voice:true};
+let cfgLocal={md:'loc',spies:1,und:1,mw:0,tl:480,tt:30,tv:45,np:false,cl:'',cw:'',voice:true,tq:30};
 (async()=>{try{room=await window.claude?.use?.('room')}catch(e){}render()})();
 const players=()=>Rm?Rm.peers().filter(p=>p.kind==='viewer'&&p.presence&&typeof p.presence.n==='string'):[];
 const host=()=>players().slice().sort((a,b)=>(a.presence.j-b.presence.j)||(a.peer<b.peer?-1:1))[0];
@@ -130,7 +130,7 @@ function newRound(prev){const ps=players().filter(p=>!p.presence.np).sort((a,b)=
  const nmp={};ps.forEach(p=>nmp[p.peer]=String(p.presence.n).slice(0,16));const sc={...(prev&&prev.sc||{})};pl.forEach(p=>sc[p]=sc[p]||0);
  const g={id:rid(),md:c.md,pl,nm:nmp,sc,rd:(prev&&prev.rd||0)+1,t:{l:+c.tl,t:+c.tt,v:+c.tv},v:0,al:{},out:[]};pl.forEach(p=>g.al[p]=1);
  if(c.md==='loc'){const L=allLocs(c),pick=L[Math.random()*L.length|0],roles=shuffle(pick[1].split(','));const spies=shuffle(pl).slice(0,Math.min(Math.max(1,+c.spies),Math.max(1,n-2)));
-  g.loc=pick[0];g.list=L.map(x=>x[0]);g.spy=spies;g.role={};let k=0;pl.forEach(p=>{if(!spies.includes(p))g.role[p]=roles[k++%roles.length]});g.first=shuffle(pl)[0]}
+  g.loc=pick[0];g.list=L.map(x=>x[0]);g.spy=spies;g.role={};let k=0;pl.forEach(p=>{if(!spies.includes(p))g.role[p]=roles[k++%roles.length]});g.first=shuffle(pl)[0];g.cur=g.first;g.back=null;g.qc={};g.qn=0;g.tq=+c.tq||0}
  else{const P=allPairs(c),pair=shuffle(P[Math.random()*P.length|0]);const und=Math.min(Math.max(1,+c.und),Math.floor((n-1)/2)),mw=n>=5?Math.min(+c.mw,1):0;const sh=shuffle(pl);g.rl={};
   sh.forEach((p,i)=>g.rl[p]=i<und?'u':i<und+mw?'w':'c');g.cw=pair[0];g.uw=pair[1];g.order=shuffle(pl);if(g.rl[g.order[0]]==='w')g.order.push(g.order.shift())}
  ph(g,{k:'reveal',act:pl,end:Date.now()+90000,min:Date.now()+3000,say:`รอบที่ ${g.rd} … แฟ้มลับถูกแจกแล้ว … ทุกคนแตะค้างเพื่อดู แล้วกดพร้อม`});setG(g)}
@@ -143,7 +143,7 @@ const wordWin=g=>{const al=g.pl.filter(p=>g.al[p]),imp=al.filter(p=>g.rl[p]!=='c
 function nextTurn(g,pre){const al=g.order.filter(p=>g.al[p]);let i=g.ti==null?0:g.ti+1;if(i>=al.length){g.ti=null;return ph(g,{k:'vote',act:al,end:Date.now()+g.t.v*1000,say:(pre?pre+' … ':'')+'ครบทุกคนแล้ว … โหวตลับว่าใครน่าสงสัยที่สุด'})}
  g.ti=i;const who=al[i];return ph(g,{k:'desc',who,act:[who],end:Date.now()+g.t.t*1000,min:Date.now()+2000,say:(pre?pre+' … ':'')+`ตาของ ${g.nm[who]} … อธิบายคำของคุณ`})}
 function advance(G0){const g={...G0,al:{...G0.al},out:[...G0.out]},k=g.ph.k;
- if(k==='reveal'){if(g.md==='loc')return ph(g,{k:'play',end:Date.now()+g.t.l*1000,min:Date.now()+1e9,say:`เริ่มสืบสวน! … ${g.nm[g.first]} เป็นคนถามคนแรก … มีเวลา ${Math.round(g.t.l/60)} นาที`});g.ti=null;g.turn=1;return nextTurn(g,'เริ่มรอบอธิบายคำ')}
+ if(k==='reveal'){if(g.md==='loc'){g.qEnd=g.tq?Date.now()+g.tq*1000:0;const mn=g.t.l>=60?Math.floor(g.t.l/60)+' นาที'+(g.t.l%60?' '+g.t.l%60+' วินาที':''):g.t.l+' วินาที';return ph(g,{k:'play',end:Date.now()+g.t.l*1000,min:Date.now()+1e9,say:`เริ่มสืบสวน! … เวลาสืบสวนรวมทั้งวง ${mn} … ${g.nm[g.first]} เริ่มถามก่อน … ถามใครก็ได้ 1 คำถาม แล้วคนที่ตอบ ถามต่อ`})}g.ti=null;g.turn=1;return nextTurn(g,'เริ่มรอบอธิบายคำ')}
  if(k==='play'){const sp=g.pl.find(p=>{const a=actOf(p);return a&&a.gu&&g.spy.includes(p)});if(sp)return ph(g,{k:'guess',who:sp,act:[sp],end:Date.now()+40000,say:`${g.nm[sp]} เปิดตัวว่าเป็นสปาย! … และขอเดาสถานที่`});
   return ph(g,{k:'vote',act:g.pl,end:Date.now()+g.t.v*1000,say:'หมดเวลาสืบสวน … โหวตลับว่าใครคือสปาย'})}
  if(k==='guess'||k==='lastguess'){const a=actOf(g.ph.who),t=a&&a.t&&a.t[0];const ok=t&&t===g.loc;return finish(g,ok?'spyguess':(k==='guess'?'civ':'civ'),ok?`${g.nm[g.ph.who]} เดาว่า ${t} … ถูกต้อง! สปายชนะ`:`${g.nm[g.ph.who]} เดาว่า ${t||'ไม่ตอบ'} … ผิด! ชาวบ้านชนะ`)}
@@ -158,13 +158,18 @@ function advance(G0){const g={...G0,al:{...G0.al},out:[...G0.out]},k=g.ph.k;
  if(k==='white'){const a=actOf(g.ph.who),x=a&&a.x;if(x&&norm(x)===norm(g.cw))return finish(g,'white',`Mr. White เดาว่า ${x} … ถูกต้อง! Mr. White ชนะ`);
   const w=wordWin(g),txt=`Mr. White เดาว่า ${x||'ไม่ตอบ'} … ผิด!`;if(w)return finish(g,w,txt+(w==='civ'?' … ชาวบ้านชนะ!':' … สปายชนะ!'));return nextTurn(g,txt+' … เริ่มอธิบายรอบใหม่')}
  return g}
+const askDone=new Set();
 function hostTick(){if(!amHost()||!G||G.ph.k==='res')return;const now=Date.now(),P=G.ph;
+ if(P.k==='play'&&G.cur&&now<P.end){const a=actOf(G.cur);
+  if(a&&a.ask&&a.n&&!askDone.has(a.n)){askDone.add(a.n);const t=a.ask;if(t!==G.cur&&t!==G.back&&G.pl.includes(t)){setG({...G,back:G.cur,cur:t,qc:{...G.qc,[t]:(G.qc[t]||0)+1},qn:(G.qn||0)+1,qEnd:G.tq?now+G.tq*1000:0,warned:0,qsay:`${G.nm[G.cur]} ถาม ${G.nm[t]} … ${G.nm[t]} ตอบ แล้วถามต่อ`});return}}
+  if(G.qEnd&&now>G.qEnd&&G.warned!==G.qEnd){setG({...G,warned:G.qEnd,qn:(G.qn||0)+1,qsay:`หมดเวลาคำถาม! … ${G.nm[G.cur]} รีบถามเลย`});return}}
  if(P.k==='play'&&G.pl.some(p=>{const a=actOf(p);return a&&a.gu&&G.spy.includes(p)})){setG(advance(G));return}
  if(now>=P.end||(P.act.length&&now>=P.min&&P.act.every(p=>actOf(p))))setG(advance(G))}
 function adopt(){if(amHost()&&G){const h=host();if(!h.presence.g||h.presence.g.v<G.v)push({g:G,cfg:cfgLocal})}}
-let lastThump=0;
+let lastThump=0,lastQ=0;
 function tick(){if(!Rm)return;readGame();adopt();hostTick();
  if(amHost()&&G&&G.ph.id!==lastSaid){lastSaid=G.ph.id;if(['guess','lastguess','white','res'].includes(G.ph.k))sting();say(G.ph.say)}
+ if(amHost()&&G&&G.qn&&G.qn!==lastQ){lastQ=G.qn;if(G.qsay)say(G.qsay)}
  if(amHost()&&G&&['play','vote','desc'].includes(G.ph.k)){const l=G.ph.end-Date.now();if(l>0&&l<10500&&Date.now()-lastThump>950){lastThump=Date.now();thump()}}
  render()}
 // ---------- UI ----------
@@ -192,15 +197,20 @@ function render(){const app=$('app'),mp=myPeer();
  app.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const v=b.dataset.x;crossed.has(v)?crossed.delete(v):crossed.add(v);render()});
  const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
  on('ready',()=>act({t:['ok']}));on('ok',()=>{if(sel.length)act({t:sel.slice()})});on('done',()=>act({t:['done']}));
- on('gu',()=>{A={s:P.id,gu:1};push();render()});on('wsend',()=>{const x=$('wx').value.trim().slice(0,30);if(x)act({x})});
+ const keepA=()=>A&&A.s===P.id?A:{s:P.id};
+ on('gu',()=>{A={...keepA(),gu:1};push();render()});on('ask',()=>{if(!sel.length)return;A={...keepA(),ask:sel[0],n:rid()};sel=[];push();render()});on('wsend',()=>{const x=$('wx').value.trim().slice(0,30);if(x)act({x})});
  on('tovote',()=>setG({...G,ph:{...G.ph,end:Date.now()}}));on('add',()=>setG({...G,ph:{...G.ph,end:G.ph.end+60000}}));on('nxt',()=>setG({...G,ph:{...G.ph,end:Date.now(),min:0}}));
  on('again',()=>newRound(G));on('rep',()=>say(G.ph.say));on('stop',()=>{G=null;push({g:null});render()})}
 function body(P,mp,hst){const inGame=G.pl.includes(mp),actor=P.act.includes(mp),done=A&&A.s===P.id,isSpy=G.md==='loc'&&G.spy.includes(mp);
  const plist=(list,dis,extra=()=>'')=>`<div class="grid">${list.map(p=>`<button class="pl${sel[0]===p?' sel':''}" data-p="${esc(p)}" ${dis?'disabled':''}>${esc(nm(p))}<small>${extra(p)}</small></button>`).join('')}</div>`;
  if(P.k==='reveal')return `<div class="card"><p>แตะค้างปุ่ม <b>“ดูแฟ้มลับ”</b> ด้านล่าง จำให้ดี แล้วกดพร้อม</p>${actor?`<button id="ready" style="width:100%" ${done?'disabled':''}>${done?'พร้อมแล้ว ✓':'พร้อมแล้ว'}</button>`:''}<p class="tip">พร้อมแล้ว ${P.act.filter(p=>actOf(p)).length}/${P.act.length}</p></div>`;
- if(P.k==='play')return `<div class="card"><div class="res">คนถามคนแรก: <b>${esc(nm(G.first))}</b></div><p class="tip" style="margin-top:10px">ถามใครก็ได้ 1 คำถาม คนที่ตอบเป็นคนถามต่อ</p>
+ if(P.k==='play'){const myTurn=G.cur===mp,targets=G.pl.filter(p=>p!==mp&&p!==G.back),cnt=G.pl.slice().sort((a,b)=>(G.qc[a]||0)-(G.qc[b]||0));
+  return `<div class="card"><div class="res" style="font-size:20px">${myTurn?'🎤 <b>ตาคุณถาม!</b>':`🎤 ตอนนี้ตาของ <b>${esc(nm(G.cur))}</b> ถาม`}${G.back?`<div class="tip">${myTurn?'ตอบคำถามของ':'(เพิ่งตอบคำถามของ'} ${esc(nm(G.back))}${myTurn?' แล้วเลือกคนที่จะถามต่อ':')'}</div>`:''}${G.tq?`<div id="qtm" style="font-size:15px;color:var(--amb);margin-top:4px"></div>`:''}</div>
+   ${myTurn?`<p class="tip" style="margin-top:10px">ถามคำถามออกเสียง แล้วแตะชื่อคนที่คุณถาม ${G.back?`(ห้ามถามกลับ ${esc(nm(G.back))})`:''}</p><div class="grid">${targets.map(p=>`<button class="pl${sel[0]===p?' sel':''}" data-p="${esc(p)}">${esc(nm(p))}<small>ถูกถาม ${G.qc[p]||0} ครั้ง</small></button>`).join('')}</div><button id="ask" style="width:100%;margin-top:10px" ${sel.length?'':'disabled'}>ถามคนนี้ →</button>`
+    :`<p class="tip" style="margin-top:10px">คนที่ถูกถาม ตอบออกเสียง แล้วเป็นคนถามต่อ</p>`}
+   <details style="margin-top:10px"><summary class="tip" style="cursor:pointer">จำนวนครั้งที่ถูกถาม</summary><div class="grid">${cnt.map(p=>`<div class="pl${p===G.cur?' cur':''}">${esc(nm(p))}<small>ถูกถาม ${G.qc[p]||0} ครั้ง${(G.qc[p]||0)===0?' · ยังไม่โดน!':''}</small></div>`).join('')}</div></details>
    ${isSpy?`<button class="rd" id="gu" style="width:100%;margin-top:6px" ${done&&A.gu?'disabled':''}>🕵️ ฉันรู้แล้ว! ขอเดาสถานที่</button>`:''}</div>
-   <div class="card"><b>สถานที่ที่เป็นไปได้</b> <span class="tip">แตะเพื่อขีดฆ่า (เห็นแค่คุณ)</span><div class="grid">${G.list.map(l=>`<button class="pl${crossed.has(l)?' x':''}" data-x="${esc(l)}">${esc(l)}</button>`).join('')}</div></div>`;
+   <div class="card"><b>สถานที่ที่เป็นไปได้</b> <span class="tip">แตะเพื่อขีดฆ่า (เห็นแค่คุณ)</span><div class="grid">${G.list.map(l=>`<button class="pl${crossed.has(l)?' x':''}" data-x="${esc(l)}">${esc(l)}</button>`).join('')}</div></div>`}
  if(P.k==='guess'||P.k==='lastguess'){if(!actor)return `<div class="card tip">รอ ${esc(nm(P.who))} เดาสถานที่…</div>`;
   return `<div class="card"><b>เลือกสถานที่ที่คุณคิดว่าใช่</b><div class="grid">${G.list.map(l=>`<button class="pl${sel[0]===l?' sel':''}${crossed.has(l)?' x':''}" data-p="${esc(l)}" ${done?'disabled':''}>${esc(l)}</button>`).join('')}</div><button id="ok" style="width:100%;margin-top:12px" ${done?'disabled':''}>${done?'ส่งคำตอบแล้ว ✓':'ยืนยันคำตอบ'}</button></div>`}
  if(P.k==='vote'){const cnt=P.act.filter(p=>actOf(p)).length;if(!actor)return `<div class="card tip">${inGame?'คุณถูกคัดออกแล้ว':'เครื่องผู้ดำเนินเกม'} · โหวตแล้ว ${cnt}/${P.act.length}</div>`;
@@ -216,7 +226,7 @@ function body(P,mp,hst){const inGame=G.pl.includes(mp),actor=P.act.includes(mp),
 const outList=()=>G.out.length?`<p class="tip" style="margin-top:10px">ถูกคัดออก: ${G.out.map(p=>esc(nm(p))+' ('+(G.rl[p]==='c'?'ชาวบ้าน':G.rl[p]==='u'?'สปาย':'Mr. White')+')').join(', ')}</p>`:'';
 function scoreCard(){const s=Object.entries(G.sc||{}).sort((a,b)=>b[1]-a[1]);return `<div class="card"><b>🏅 คะแนนสะสม</b><table style="margin-top:6px">${s.map(([p,v],i)=>`<tr><td>${i===0&&v>0?'👑 ':''}${esc(G.nm[p]||'?')}</td><td>${v}</td></tr>`).join('')}</table></div>`}
 function updTimer(){if(!G||!G.ph)return;const r=$('ring'),t=$('tm');if(!r||!t)return;const P=G.ph,left=Math.max(0,P.end-Date.now()),s=Math.ceil(left/1000);
- t.textContent=s>=60?`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`:s;const tot=P.k==='play'?G.t.l*1000:P.k==='desc'?G.t.t*1000:P.k==='vote'?G.t.v*1000:40000;r.style.setProperty('--p',Math.min(1,left/tot))}
+ t.textContent=s>=60?`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`:s;const q=$('qtm');if(q&&G.qEnd){const qs=Math.ceil((G.qEnd-Date.now())/1000);q.textContent=qs>0?`⏱️ เวลาคำถามนี้ ${qs} วิ`:'⏱️ หมดเวลาคำถาม! รีบถามเลย'}const tot=P.k==='play'?G.t.l*1000:P.k==='desc'?G.t.t*1000:P.k==='vote'?G.t.v*1000:40000;r.style.setProperty('--p',Math.min(1,left/tot))}
 setInterval(updTimer,250);
 // ---------- lobby ----------
 function lobby(hst){const ps=players().sort((a,b)=>a.presence.j-b.presence.j),h=host(),cfg=hst?cfgLocal:(h&&h.presence.cfg)||cfgLocal,n=ps.filter(p=>!p.presence.np).length,dis=hst?'':'disabled';
@@ -225,7 +235,7 @@ function lobby(hst){const ps=players().sort((a,b)=>a.presence.j-b.presence.j),h=
  <div class="card"><b>เลือกโหมด</b><div class="modes" style="margin-top:10px">
   <button class="mode${cfg.md==='loc'?' sel':''}" data-md="loc" ${dis}><b>A · สถานที่ลับ</b><small>ทุกคนรู้สถานที่ ยกเว้นสปาย ถามตอบหาตัวสปาย</small></button>
   <button class="mode${cfg.md==='word'?' sel':''}" data-md="word" ${dis}><b>B · คำคล้ายกัน</b><small>สปายได้คำที่คล้ายๆ และไม่รู้ตัว ผลัดกันอธิบาย</small></button></div>
-  ${cfg.md==='loc'?counter('spies','จำนวนสปาย',cfg.spies,'แนะนำ 1 คน (8 คนขึ้นไปใช้ 2 ได้)')+`<label for="tl">เวลาสืบสวน (วินาที)</label><input id="tl" type="number" inputmode="numeric" value="${+cfg.tl}" ${dis}>`
+  ${cfg.md==='loc'?counter('spies','จำนวนสปาย',cfg.spies,'แนะนำ 1 คน (8 คนขึ้นไปใช้ 2 ได้)')+`<label for="tl">เวลาสืบสวนรวมทั้งวง (วินาที)</label><input id="tl" type="number" inputmode="numeric" value="${+cfg.tl}" ${dis}><label for="tq">เวลาต่อ 1 คำถาม (วินาที · 0 = ไม่จับ)</label><input id="tq" type="number" inputmode="numeric" value="${+cfg.tq}" ${dis}>`
    :counter('und','จำนวนสปาย',cfg.und,'แนะนำ 1 คน ต่อผู้เล่น 4–5 คน')+counter('mw','Mr. White (ไม่ได้คำ)',cfg.mw,'0 หรือ 1 · ต้องมี 5 คนขึ้นไป')+`<label for="tt">เวลาพูดต่อคน (วินาที)</label><input id="tt" type="number" inputmode="numeric" value="${+cfg.tt}" ${dis}>`}
   <label for="tv">เวลาโหวต (วินาที)</label><input id="tv" type="number" inputmode="numeric" value="${+cfg.tv}" ${dis}></div>
  ${hst?`<div class="card"><label style="margin-top:0;display:flex;gap:10px;align-items:center"><input type="checkbox" id="np" ${cfg.np?'checked':''} style="width:24px;height:24px"> เครื่องนี้เป็นผู้ดำเนินเกมอย่างเดียว ไม่ได้เล่น</label>
@@ -241,7 +251,7 @@ function bindLobby(hst){if(!hst)return;if(!me.cfgd){me.cfgd=1;push({cfg:cfgLocal
  document.querySelectorAll('[data-md]').forEach(b=>b.onclick=()=>{cfgLocal.md=b.dataset.md;sync()});
  document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const k=b.dataset.a;cfgLocal[k]=Math.min(lim[k][1],+cfgLocal[k]+1);sync()});
  document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const k=b.dataset.m;cfgLocal[k]=Math.max(lim[k][0],+cfgLocal[k]-1);sync()});
- ['tl','tt','tv'].forEach(k=>{const e=$(k);if(e)e.onchange=()=>{cfgLocal[k]=Math.max(10,Math.min(1800,+e.value||30));sync()}});
+ ['tl','tt','tv'].forEach(k=>{const e=$(k);if(e)e.onchange=()=>{cfgLocal[k]=Math.max(10,Math.min(1800,+e.value||30));sync()}});{const e=$('tq');if(e)e.onchange=()=>{cfgLocal.tq=Math.max(0,Math.min(300,+e.value||0));sync()}}
  ['cl','cw'].forEach(k=>{const e=$(k);if(e)e.onchange=()=>{cfgLocal[k]=e.value.slice(0,1500);sync()}});
  $('np').onchange=e=>{cfgLocal.np=e.target.checked;me.np=cfgLocal.np;sync()};$('vc').onchange=e=>{cfgLocal.voice=e.target.checked;sync()};
  $('test').onclick=()=>{ac();sting();setTimeout(()=>say('สายลับแฝงตัวอยู่ในหมู่พวกเรา … ใครคือสปาย'),700)};
